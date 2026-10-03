@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How Lucas Times accesses, uses, stores, and shares Google data for its personal newspaper workflow.">
+    <title>Lucas Times privacy policy | Lucas Gómez-Tobón</title>
+    <link rel="canonical" href="https://lgomezt.github.io/lucas-times/privacy.html">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-header">
+      <a class="owner" href="/">Lucas Gómez-Tobón</a>
+      <nav aria-label="Lucas Times information">
+        <a href="./">About</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </header>
+    <main id="content" tabindex="-1">
+      <h1>Lucas Times privacy policy</h1>
+      <p>Lucas Times is operated by Lucas Gómez-Tobón as a private application for his own account. This policy describes how the newspaper workflow uses Google data.</p>
+      <h2>Google data accessed and its purpose</h2>
+      <p>Account identity: the application uses Google sign-in identity and email information to confirm the intended account. The expected account and OAuth authorization are stored in private server configuration.</p>
+      <p>Calendar: the application reads events in the primary calendar for the edition date. It requests event times, location, status/type, transparency, and the account owner&#x27;s attendance response so it can identify eligible city/time intervals. The production request does not request event titles, descriptions, meeting links, or attendee names and email addresses. Raw responses are processed in memory and reduced to city/time decisions before saving. Exact event addresses and raw calendar responses are not written to newspaper artifacts, source repositories, or production audits.</p>
+      <p>Drive: the application creates, manages, and verifies its newspaper archive files using the drive.file permission. This permission covers files created with or explicitly made available to the application, rather than unrestricted access to the owner&#x27;s entire Drive. Published newspaper archives are checked for private ownership.</p>
+      <p>Gmail: the application sends the newspaper PDF to the configured owner using the gmail.send permission. It does not request inbox-reading permission. Private delivery records help prevent duplicate sends and record the outcome.</p>
+      <h2>Processing and sharing</h2>
+      <p>Google processes the API requests, private archive files, and email delivery. The owner&#x27;s signed-in OpenAI Codex services assist newspaper writing, layout, and illustration. Reduced city/time decisions and prepared newspaper content may be processed for those features; raw calendar responses and Google OAuth credentials are not included in editorial prompts or public source code. City-level decisions may also be used to obtain public weather information. These providers process the information under their applicable service terms and privacy policies.</p>
+      <p>Lucas Times does not sell Google data or use it for advertising. Its Google data use is limited to the personal newspaper features described here.</p>
+      <h2>Storage, retention, and deletion</h2>
+      <p>OAuth credentials are kept in an owner-restricted file on the private server. Access tokens are held in memory. Reduced calendar decisions, editions, and operational evidence are retained privately on the server; newspaper archive copies and sent messages are retained in the owner&#x27;s Google services.</p>
+      <p>Retained artifacts and credentials remain until the owner deletes them. No automatic deletion period is promised. The owner can revoke Google access at <a href="https://myaccount.google.com/connections">https://myaccount.google.com/connections</a> and remove the server credentials. Revocation stops future authorized access but does not erase existing server, Drive, or email copies; those must be deleted separately.</p>
+      <p>This public information section is hosted on GitHub Pages. It contains no Google credentials, calendar records, or private newspaper files. GitHub may process ordinary website-request information under its own privacy statement.</p>
+      <p>Questions or deletion requests: contact the operator through the contact information on <a href="https://lgomezt.github.io/">https://lgomezt.github.io/</a>.</p>
+    </main>
+    <footer>
+      <p>Lucas Times is a personal project by <a href="/">Lucas Gómez-Tobón</a>.</p>
+    </footer>
+  </body>
+</html>
