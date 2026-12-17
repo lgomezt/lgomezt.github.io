@@ -63,3 +63,86 @@
     }
   }
 }
+
+@keyframes deskVinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes deskOrchidBreeze {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes deskSteamRise {
+  0% {
+    transform: translateY(4px) scaleX(0.9);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-18px) scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+.desk-orchid-breeze {
+  animation: deskOrchidBreeze 6.5s ease-in-out infinite;
+}
+
+.desk-steam-wisp {
+  animation: deskSteamRise 3.4s ease-in-out infinite;
+}
+
+@keyframes deskCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.desk-typing-caret {
+  animation: deskCaretBlink 0.95s steps(1) infinite;
+}
+
+@keyframes deskSheetSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate(-22px, 16px) rotate(-1.5deg) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.desk-sheet-slide-in {
+  animation: deskSheetSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes deskVinylDropIn {
+  0% {
+    opacity: 0.35;
+    transform: translateX(46px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.desk-vinyl-drop-in {
+  animation: deskVinylDropIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

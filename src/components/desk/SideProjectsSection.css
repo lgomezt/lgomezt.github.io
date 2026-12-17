@@ -1,0 +1,686 @@
+/* Side Projects section — seamlessly continues the endless kraft desk after the Moleskine notebook */
+
+.side-projects-section {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  min-height: calc(100dvh - var(--contact-height, 0px));
+  padding: clamp(24px, 4vh, 54px) 0 clamp(64px, 9vh, 110px);
+  overflow-x: clip;
+}
+
+.side-projects-heading {
+  /* A programmatic scroll target. The project links keep their own focus rings. */
+  outline: none;
+  font-family: 'Instrument Serif Local', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(42px, 4.4vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-align: center;
+  color: #1b110b;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.side-projects-desk {
+  position: relative;
+  width: min(1150px, 94vw, 116vh);
+  height: min(62vw, 760px, 76vh);
+  min-height: 540px;
+  margin: clamp(28px, 4.5vh, 52px) auto 0;
+}
+
+/* Shared draggable project anchor */
+.sp-prop {
+  position: absolute;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: #1b110b;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  transform: translate3d(var(--sp-x, 0px), var(--sp-y, 0px), 0) rotate(var(--sp-angle, 0deg));
+  will-change: transform;
+  outline: none;
+}
+
+.sp-prop:hover {
+  color: #1b110b;
+}
+
+.sp-prop:focus-visible {
+  outline: 2px solid rgba(73, 42, 25, 0.72);
+  outline-offset: 10px;
+  border-radius: 10px;
+}
+
+.sp-prop--dragging {
+  cursor: grabbing !important;
+}
+
+/* Hover / keyboard-focus-only project title */
+.sp-prop-label {
+  display: inline-block;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  margin-top: 13px;
+  font-family: 'Instrument Serif Local', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(23px, 2.35vw, 36px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: #1b110b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.sp-prop:is(:hover, :focus-visible, .sp-prop--active) .sp-prop-label {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   1. V1 · Hips Don't Lie (DREAMER picture disc)
+   ========================================================================== */
+.sp-record {
+  width: 34%;
+  left: 5%;
+  top: 4%;
+  --sp-angle: -8deg;
+  border-radius: 50%;
+}
+
+/* Stationary shadow stays on the non-spinning wrapper */
+.sp-record-shadow {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: drop-shadow(1px 2px 1px #361c0f52) drop-shadow(5px 10px 8px #42200840);
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+.sp-prop--dragging .sp-record-shadow {
+  filter: drop-shadow(3px 6px 4px #361c0f44) drop-shadow(10px 20px 18px #42200846);
+  transform: scale(1.028);
+}
+
+.sp-wax {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: center / contain no-repeat url('/desk/overhead/vinyl-dreamer-clean.webp');
+  transform-origin: 50% 50%;
+  animation: spVinylSpin 10s linear infinite paused;
+  pointer-events: none;
+}
+
+.sp-record:is(:hover, :focus-visible, .sp-prop--active) .sp-wax {
+  animation-play-state: running;
+}
+
+@keyframes spVinylSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   2. P2 · The Lucas Times (Dot Matrix Printer — exact Codex registration)
+   ========================================================================== */
+.sp-press {
+  width: 32%;
+  right: 6%;
+  top: 1%;
+  --sp-angle: 7deg;
+}
+
+.sp-press .sp-prop-label {
+  margin-top: 4%;
+}
+
+.sp-press-host {
+  width: 100%;
+  transition: transform 180ms ease;
+}
+
+/* The empty space beside a printed page must let taps reach objects underneath. */
+.sp-press { pointer-events: none; }
+.sp-press .sp-unit, .sp-press .sp-output { pointer-events: auto; }
+
+.sp-prop--dragging .sp-press-host {
+  transform: scale(1.024);
+}
+
+.sp-device.sp-matrix {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(1px 3px 2px #371f1150) drop-shadow(4px 9px 8px #44200829);
+  isolation: isolate;
+}
+
+.sp-prop--dragging .sp-device.sp-matrix {
+  filter: drop-shadow(3px 7px 5px #371f1144) drop-shadow(10px 18px 18px #4420083c);
+}
+
+.sp-matrix .sp-unit,
+.sp-matrix .sp-carriage,
+.sp-matrix .sp-cover {
+  background: url('/desk/overhead/p2-printer.webp') 0 0 / 100% 100% no-repeat;
+  aspect-ratio: 1.34;
+}
+
+.sp-matrix .sp-unit {
+  position: relative;
+  isolation: isolate;
+}
+
+.sp-matrix .sp-ribbon {
+  position: absolute;
+  top: -17%;
+  height: 57%;
+  width: 58%;
+  left: 19.4%;
+  overflow: hidden;
+  transform-origin: bottom;
+  background: linear-gradient(#fffdf3 17%, #f1ebde 46%, #c3ae96 90%, #856951);
+  box-shadow: inset 0 -3px 4px #3b201934, 0 1px 4px #311e1244;
+}
+
+.sp-matrix .sp-tractors {
+  position: absolute;
+  inset: -250% 0 0;
+  background:
+    radial-gradient(circle, #6d604f 0 23%, #fffdf4 27% 31%, transparent 35%) left / 3.25% 1.65%
+      repeat-y,
+    radial-gradient(circle, #6d604f 0 23%, #fffdf4 27% 31%, transparent 35%) right / 3.25% 1.65%
+      repeat-y,
+    linear-gradient(transparent 0 61%, #9a866f55 61.1%, #fff9eb 61.32%, transparent 61.5%);
+  will-change: transform;
+}
+
+.sp-matrix .sp-tractors::after {
+  content: '';
+  position: absolute;
+  inset: 0 4%;
+  border-inline: 1px dashed #9174555e;
+}
+
+.sp-matrix .sp-platen {
+  position: absolute;
+  inset: 37.5% 19.8% 44% 19.8%;
+  background: linear-gradient(#f4e9d3, #d9c8af 40%, #ae9a7f 72%, #594633 97%);
+  box-shadow: inset 5px 0 9px #42322765, inset -5px 0 9px #42322765;
+  overflow: hidden;
+}
+
+.sp-matrix .sp-impression {
+  position: absolute;
+  opacity: 0;
+  inset: 44% 6% 0;
+  background: repeating-linear-gradient(transparent 0 7%, #30241580 7% 10%);
+  -webkit-mask-image: linear-gradient(90deg, black 49%, transparent 49% 52%, black 52%);
+  mask-image: linear-gradient(90deg, black 49%, transparent 49% 52%, black 52%);
+}
+
+.sp-matrix .sp-rail {
+  position: absolute;
+  inset: 41.7% 19.7% 56.7%;
+  background: linear-gradient(#30251e, #baa998 22%, #fff6e4 32%, #766b59 63%, #161310 96%);
+  box-shadow: 0 2px 3px #211c17a8;
+}
+
+.sp-matrix .sp-rail::before,
+.sp-matrix .sp-rail::after {
+  content: '';
+  position: absolute;
+  width: 8%;
+  height: 340%;
+  top: -115%;
+  left: 8%;
+  background: linear-gradient(#2e271f, #50463f 33%, #151310);
+  border-radius: 14%;
+}
+
+.sp-matrix .sp-rail::after {
+  left: 84%;
+}
+
+.sp-matrix .sp-track {
+  position: absolute;
+  inset: 54% 21% 38%;
+  background: linear-gradient(#261f19, #211c18 20%, #53453b 28%, #443a34);
+}
+
+.sp-matrix .sp-carriage,
+.sp-matrix .sp-cover {
+  position: absolute;
+  inset: 0;
+}
+
+.sp-matrix .sp-carriage {
+  clip-path: polygon(
+    36% 55%,
+    38% 51.6%,
+    41% 51.6%,
+    43% 47.8%,
+    44.5% 48%,
+    45% 51%,
+    52% 51%,
+    52.7% 48%,
+    54% 48%,
+    55.5% 51.6%,
+    59% 51.6%,
+    61% 55%,
+    53% 56%,
+    52% 60.3%,
+    44% 60.3%,
+    44% 56%
+  );
+  will-change: transform;
+}
+
+.sp-matrix .sp-cover {
+  clip-path: inset(26% 16.6% 36% 13.5%);
+  opacity: 0.29;
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(black 0 43%, transparent 49% 60%, black 63%);
+  mask-image: linear-gradient(black 0 43%, transparent 49% 60%, black 63%);
+}
+
+.sp-matrix .sp-glass {
+  position: absolute;
+  inset: 26% 16.6% 36% 13.5%;
+  background:
+    linear-gradient(155deg, #ffffff2b 0 23%, transparent 23.5% 57%, #ece5dc0b 57.5%),
+    linear-gradient(90deg, #39211542, #98644226, #361d1250);
+  box-shadow: inset 0 1px 1px #ffffff65, inset 0 -4px 5px #180b0855;
+}
+
+.sp-matrix .sp-unit > i {
+  position: absolute;
+  inset: 53% auto auto 85%;
+  width: 1.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #354133;
+  box-shadow: 0 0 0 1px #6c5c48;
+}
+
+.sp-matrix.sp-on .sp-unit > i {
+  background: #dbff9e;
+  box-shadow: 0 0 3px 2px #7ff346, 0 0 11px 4px #94ff4e95;
+}
+
+.sp-matrix .sp-output {
+  display: grid;
+  position: relative;
+  width: 58%;
+  margin: -3.6% 0 0 19.4%;
+  aspect-ratio: 0.735;
+}
+
+.sp-matrix .sp-output::after {
+  position: absolute;
+  content: '';
+  inset: 0 0 auto;
+  height: 4%;
+  background: linear-gradient(#24170788, transparent);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* CRITICAL LAYER ISOLATION FIX: keeps ink, photo & chart multiply blend strictly inside each sheet */
+.sp-matrix .sp-news {
+  position: relative;
+  isolation: isolate;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 0.735;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 0;
+  container-type: inline-size;
+  background:
+    linear-gradient(#37251650, transparent 6%),
+    #efe5d2 url('/desk/overhead/kraft-desk.webp') center / cover;
+  background-blend-mode: multiply, soft-light;
+  color: #261e19;
+  padding: 5%;
+  text-align: left;
+  font-family: Georgia, serif;
+  box-shadow: 0 1px 2px #2d140b60, 1px 5px 8px #27120224;
+  transform-origin: 50% 0;
+  transition: transform 0.36s ease-out;
+}
+
+.sp-matrix .sp-news > * {
+  flex-shrink: 0;
+}
+
+.sp-matrix .sp-news > small {
+  margin-top: auto;
+  font-size: 3.5cqw;
+  display: block;
+  border-top: 1px solid #261e19;
+  padding-top: 2%;
+  line-height: 1.25;
+}
+
+.sp-matrix .sp-news:nth-last-child(2) {
+  transform: rotate(2.8deg) translateY(1%);
+}
+
+.sp-matrix .sp-news:nth-last-child(3) {
+  transform: rotate(-3.1deg) translateY(0.5%);
+}
+
+.sp-matrix .sp-incoming {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sp-matrix .sp-incoming .sp-news {
+  transition: none;
+  transform: translateY(-100%);
+}
+
+.sp-matrix .sp-incoming.sp-settling {
+  overflow: visible;
+}
+
+.sp-matrix .sp-incoming.sp-settling .sp-news {
+  transform: translateY(0);
+}
+
+/* Newspaper internal typography & graphics */
+.sp-news img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.4);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.sp-mast {
+  aspect-ratio: 3.03;
+  border-bottom: 2px solid #261e19;
+  overflow: hidden;
+  position: relative;
+}
+
+.sp-running {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font: bold 8cqw / 0.98 Georgia, serif;
+  border-bottom: 2px solid #261e19;
+  padding-bottom: 3%;
+}
+
+.sp-running time {
+  font: 400 4cqw / 1 'Inter', sans-serif;
+}
+
+.sp-news strong {
+  display: block;
+  font-size: 8cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin: 4% 0 2%;
+}
+
+.sp-summary {
+  font-size: 4.9cqw;
+  font-style: italic;
+  line-height: 1.14;
+  border-bottom: 1px solid #261e19;
+  padding-bottom: 3%;
+}
+
+.sp-chart {
+  aspect-ratio: 2.06;
+  overflow: hidden;
+  position: relative;
+  margin-top: 3%;
+}
+
+.sp-skyline {
+  aspect-ratio: 4.2;
+  overflow: hidden;
+  position: relative;
+  margin-top: 3%;
+}
+
+.sp-rates,
+.sp-number {
+  font: 700 9cqw / 1.15 'Instrument Serif Local', 'Instrument Serif', Georgia, serif;
+  margin: 5% 0;
+  border-bottom: 1px solid #261e19;
+  padding-bottom: 5%;
+}
+
+.sp-number {
+  font-size: 28cqw;
+}
+
+.sp-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  font: 4.6cqw / 1.12 Georgia, serif;
+  margin: 4% 0;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.sp-page-0 .sp-columns {
+  font-size: 5.4cqw;
+}
+
+.sp-page-1 .sp-columns {
+  font-size: 4.8cqw;
+}
+
+.sp-page-2 .sp-columns {
+  font-size: 4.5cqw;
+}
+
+/* ==========================================================================
+   3. Parcheh (Original blue & coral paper-cut logo via SVG feColorMatrix)
+   ========================================================================== */
+.sp-patch {
+  width: 17%;
+  left: 34%;
+  top: 55%;
+  --sp-angle: -9deg;
+}
+
+.sp-patch .sp-prop-label {
+  margin-top: 18%;
+}
+
+.sp-pieces {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  filter: drop-shadow(1px 2px 1px #461e0b55) drop-shadow(3px 4px 4px #4421082b);
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+.sp-prop--dragging .sp-pieces {
+  filter: drop-shadow(3px 6px 4px #461e0b44) drop-shadow(8px 16px 14px #44210838);
+  transform: scale(1.03);
+}
+
+/* Each pointer rides its own piece so the tip stays planted during the join. */
+.sp-piece {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 330ms ease-out;
+}
+
+.sp-piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sp-piece--lucas {
+  --pointer: #32688c;
+  --approach: -1.5em;
+  transform: translate(-7%, -7%) rotate(-9deg);
+}
+.sp-piece--lucas img { filter: url(#parcheh-blue); }
+
+.sp-piece--edith {
+  --pointer: #b94e3d;
+  --approach: 1.5em;
+  transform: translate(7%, 7%) rotate(9deg);
+}
+.sp-piece--edith img { filter: url(#parcheh-coral); }
+
+.sp-cursor {
+  position: absolute;
+  top: calc(66% + 1.2em);
+  left: calc(74% + .65em);
+  padding: .24em .65em;
+  background: var(--pointer);
+  border-radius: .4em;
+  color: white;
+  font: 600 clamp(10px, .94vw, 14px)/1.2 Inter, sans-serif;
+  letter-spacing: -.015em;
+  opacity: 0;
+  transform: translate(var(--approach), -.8em);
+  transition: opacity 110ms, transform 180ms;
+}
+
+.sp-cursor svg {
+  position: absolute;
+  top: -1.2em;
+  left: -.65em;
+  width: 1.3em;
+  overflow: visible;
+  fill: var(--pointer);
+}
+
+.sp-piece--lucas .sp-cursor {
+  left: auto;
+  right: calc(74% + .65em);
+  top: calc(27% + 1.2em);
+}
+.sp-piece--lucas svg {
+  left: auto;
+  right: -.65em;
+  transform: scaleX(-1);
+}
+
+.sp-patch:is(:hover, :focus-visible, .sp-prop--active) .sp-piece {
+  transform: none;
+  transition: transform 480ms cubic-bezier(.18, .87, .28, 1.18) 210ms;
+}
+
+.sp-patch:is(:hover, :focus-visible, .sp-prop--active) .sp-cursor {
+  transform: none;
+  opacity: 1;
+  transition: opacity 130ms, transform 210ms ease-out;
+}
+
+/* ==========================================================================
+   Portrait phones & narrow portrait tablets (smooth responsive layout)
+   ========================================================================== */
+.overhead-desk-root--portrait .side-projects-section {
+  padding: max(3svh, env(safe-area-inset-top)) 0 max(5svh, env(safe-area-inset-bottom));
+}
+
+.overhead-desk-root--portrait .side-projects-heading {
+  font-size: clamp(36px, 9.6vw, 58px);
+}
+
+.overhead-desk-root--portrait .side-projects-desk {
+  width: min(94vw, 54svh, 640px);
+  height: min(187vw, 77svh, 1060px);
+  min-height: 0;
+  margin-top: clamp(14px, 3svh, 32px);
+}
+
+.overhead-desk-root--portrait .sp-record {
+  width: 50%;
+  left: 4%;
+  top: 2%;
+  --sp-angle: -8deg;
+}
+
+.overhead-desk-root--portrait .sp-press {
+  width: 57%;
+  right: 3%;
+  top: 38%;
+  --sp-angle: 6deg;
+}
+
+.overhead-desk-root--portrait .sp-patch {
+  width: 29%;
+  left: 8%;
+  top: 70%;
+  --sp-angle: -9deg;
+}
+
+.overhead-desk-root--portrait .sp-prop-label {
+  font-size: clamp(22px, 5.8vw, 34px);
+}
+
+@media (max-width: 539px) {
+  .overhead-desk-root--portrait .side-projects-section {
+    padding-bottom: 0;
+  }
+  .overhead-desk-root--portrait .side-projects-desk {
+    width: min(94vw, 51svh);
+    height: min(187vw, calc(85svh - var(--contact-height)));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .side-projects-section {
+    padding: max(8px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
+  }
+  .side-projects-heading { font-size: clamp(30px, 8.5svh, 42px); }
+  .side-projects-desk {
+    width: min(88vw, 137svh);
+    min-height: 0;
+    height: 75svh;
+    margin-top: 4svh;
+  }
+  .sp-press { top: 7%; width: 29%; }
+  .sp-patch { left: 40%; top: 59%; }
+  .sp-prop-label { font-size: 19px; }
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .sp-wax {
+    animation: none !important;
+  }
+  .sp-matrix .sp-news,
+  .sp-piece,
+  .sp-cursor,
+  .sp-prop-label {
+    transition: none !important;
+  }
+}

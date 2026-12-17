@@ -1,38 +1,82 @@
-import { useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import Header from './components/Header'
+import { useLayoutEffect, useRef } from 'react'
+import {
+  BrowserRouter as Router, Routes, Route, Navigate,
+  useLocation, useNavigationType, useSearchParams,
+} from 'react-router-dom'
 import Home from './pages/Home'
+// Mochileros is paused. Swap the About import back to restore the full journey.
+// import About from './pages/AboutJourney'
 import About from './pages/About'
-import Projects from './pages/Projects'
-import BlogArticle from './pages/BlogArticle'
+import Research from './pages/Research'
+import ResearchPaper from './pages/ResearchPaper'
+import ProjectDetail from './pages/ProjectDetail'
 import './App.css'
 
-function App() {
-  // Handle GitHub Pages 404 redirect
-  useEffect(() => {
-    const path = window.location.pathname
-    if (path.includes('/?/')) {
-      const newPath = path.replace('/?/', '/')
-      window.history.replaceState({}, '', newPath)
-    }
-  }, [])
+function ScrollManager() {
+  const { pathname, hash, key } = useLocation()
+  const action = useNavigationType()
+  const previous = useRef(null)
 
+  useLayoutEffect(() => {
+    const from = previous.current
+    previous.current = pathname
+    const onDesk = pathname === '/' && from === '/'
+    const smooth = onDesk && action === 'PUSH' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const behavior = smooth ? 'smooth' : 'instant'
+    if (pathname === '/' && (hash === '#side-projects' || hash === '#work')) {
+      document.getElementById('side-projects-title')?.focus({ preventScroll: true })
+      document.getElementById('side-projects')?.scrollIntoView({ behavior, block: 'start' })
+      return
+    }
+    if (pathname === '/research' && from?.startsWith('/research/')) {
+      const entry = document.getElementById(from.split('/').pop())
+      if (entry) {
+        entry.scrollIntoView({ behavior: 'instant', block: 'center' })
+        return
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior })
+  }, [pathname, hash, key, action])
+
+  return null
+}
+
+function ProjectsRedirect() {
+  const [params] = useSearchParams()
+  return <Navigate replace to={params.get('filter') === 'published' ? '/research' : '/#side-projects'} />
+}
+
+function AppLayout() {
+  return (
+    <div className="App">
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/about-copy-preview" element={<About />} />
+        <Route path="/research" element={<Research />} />
+        <Route path="/research/teaching-the-agent" element={<Navigate to="/research" replace />} />
+        <Route path="/research/:id" element={<ResearchPaper />} />
+        <Route path="/projects" element={<ProjectsRedirect />} />
+        <Route path="/lucas-times/*" element={<Navigate to="/#side-projects" replace />} />
+        <Route path="/projects/lucas-times" element={<Navigate to="/#side-projects" replace />} />
+        {import.meta.env.DEV && (
+          <Route path="/projects/hips-dont-lie-preview" element={<Navigate to="/projects/hips-dont-lie" replace />} />
+        )}
+        <Route path="/projects/:slug" element={<ProjectDetail />} />
+        <Route path="/blog/teaching-the-agent" element={<Navigate to="/research" replace />} />
+        <Route path="/blog/:id" element={<ResearchPaper />} />
+      </Routes>
+    </div>
+  )
+}
+
+function App() {
   return (
     <Router>
-      <div className="App">
-        <Header />
-        <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/blog/:id" element={<BlogArticle />} />
-          </Routes>
-        </main>
-      </div>
+      <AppLayout />
     </Router>
   )
 }
 
 export default App
-

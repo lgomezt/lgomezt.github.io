@@ -1,237 +1,583 @@
-.about-page {
-  padding-top: 80px;
+.about-story {
+  --intro-out: 0;
+  --river-in: 0;
+  --portrait-out: 0;
+  --flora-out: 0;
+  --caption-in: 0;
+  --about-progress: 0;
+  --about-flow: 0;
+  --about-px: 0;
+  --about-py: 0;
+  position: relative;
+  width: 100%;
+  background: #182b20;
+  color: #fff5dd;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+.about-back {
+  position: fixed;
+  top: max(env(safe-area-inset-top), clamp(18px, 2.8vh, 28px));
+  left: max(env(safe-area-inset-left), clamp(20px, 4vw, 44px));
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #17291d;
+  text-decoration: none;
+  transition: color 240ms ease, opacity 180ms ease;
+}
+
+.about-back:hover {
+  color: #0e1b13;
+  opacity: 0.72;
+}
+
+.about-back--light {
+  color: #fff5dd;
+  text-shadow: 0 1px 10px rgba(5, 24, 17, 0.55);
+}
+
+.about-back--light:hover {
+  color: #fff5dd;
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   Chapter 1: Páramo Opening (3-Plane 2.5D Parallax)
+   ========================================================================== */
+.about-land {
+  position: relative;
+  height: 170svh;
+}
+
+/* Keep the full páramo behind the incoming river. Only the foreground
+   cutouts sit above both photographs, so no moving edge can slice them. */
+.about-vista,
+.about-foreground,
+.about-river {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  isolation: isolate;
+  will-change: transform;
+}
+
+.about-foreground {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Soft atmospheric radial contrast veil that deepens gently as the bio appears */
+.about-vista::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 48% at 46% 48%,
+    rgba(20, 31, 16, 0.78) 0%,
+    rgba(20, 31, 16, 0.42) 44%,
+    transparent 74%
+  );
+  opacity: clamp(0, calc(var(--about-progress) * 1.45 - 0.15), 1);
+}
+
+/* Plane 1 (z-scene): Full-bleed mountains & lagoon */
+.about-hills {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 46%;
+  z-index: 0;
+  transform: translate3d(
+      calc(var(--about-px) * -10px),
+      calc(var(--about-py) * -6px),
+      0
+    )
+    scale(calc(1 + 0.085 * var(--about-progress)));
+  will-change: transform;
+}
+
+/* Monumental Z-sandwiched cover title (behind portrait & foreground frailejones) */
 .about-title {
-  font-size: 3rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 3rem;
-  letter-spacing: -0.025em;
+  position: absolute;
+  top: clamp(58px, 8.5svh, 108px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0;
   text-align: center;
+  font-family: 'Instrument Serif Local', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(64px, min(12vw, 20svh), 192px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: #17291d;
+  pointer-events: none;
+  transform: translate3d(0, calc(-11svh * var(--about-progress)), 0);
+  opacity: clamp(0, calc(1 - var(--about-progress) * 1.85), 1);
+  will-change: transform, opacity;
 }
 
-@media (min-width: 640px) {
-  .about-title {
-    font-size: 3.25rem;
-  }
+/* Plane 2 (z-mid): Clean photographic cutout of Lucas on left, bottom-bled */
+.about-portrait {
+  position: absolute;
+  left: clamp(2.5%, 4.2vw, 6.5%);
+  bottom: -4.5svh;
+  height: min(78svh, 760px);
+  z-index: 2;
+  opacity: calc(1 - var(--portrait-out));
+  pointer-events: none;
+  transform-origin: 40% 100%;
+  transform: translate3d(
+      calc(var(--about-px) * 12px - 3vw * var(--portrait-out)),
+      calc(5svh * (1 - var(--about-progress)) + var(--about-py) * 6px),
+      0
+    )
+    scale(calc(1 + 0.13 * var(--about-progress)));
+  will-change: transform;
 }
 
-@media (min-width: 768px) {
-  .about-title {
-    font-size: 3.5rem;
-  }
+.about-portrait img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 12px 24px rgba(17, 25, 13, 0.28));
 }
 
-/* Content Wrapper - Two Column Layout */
-.about-content-wrapper {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  align-items: start;
-  max-width: 1200px;
-  margin: 0 auto;
+/* Bio revealed inside the open mountain valley */
+.about-bio {
+  position: absolute;
+  top: 21%;
+  left: 34%;
+  width: min(46vw, 640px);
+  z-index: 2;
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-weight: 450;
+  font-size: clamp(17px, min(1.35vw, 2.25svh), 21px);
+  line-height: 1.52;
+  letter-spacing: -0.015em;
+  color: #fffaeb;
+  text-shadow: 0 2px 12px rgba(9, 20, 13, 0.95), 0 0 28px rgba(9, 20, 13, 0.62);
+  opacity: clamp(0, var(--about-progress) * 2.8 - 0.55, 1 - var(--intro-out));
+  transform: translate3d(0, calc(7svh * (1 - var(--about-progress))), 0);
+  will-change: transform, opacity;
 }
 
-@media (min-width: 768px) {
-  .about-content-wrapper {
-    grid-template-columns: 1fr 1.8fr;
-    gap: 3rem;
-  }
+.about-bio p { margin: 0; max-width: 58ch; }
+
+.about-bio p + p {
+  margin-top: 1.1em;
 }
 
-@media (min-width: 1024px) {
-  .about-content-wrapper {
-    gap: 4rem;
-  }
-}
-
-/* Image Container */
-.about-image-container {
+.about-scroll-cue {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: static;
+  gap: 5px;
+  color: #fff8e7;
+  font: 600 10px/1.2 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 9px rgba(9, 20, 13, 0.9);
+  opacity: clamp(0, calc(1 - var(--about-progress) * 3.8), 1);
+  transform: translate3d(-50%, calc(var(--about-progress) * -12px), 0);
+  transition: opacity 180ms linear;
+  pointer-events: none;
 }
 
-@media (min-width: 768px) {
-  .about-image-container {
-    position: sticky;
-    top: 100px;
-  }
+.about-scroll-arrow {
+  font-size: 20px;
+  line-height: 1;
+  animation: about-scroll-bob 1.5s ease-in-out infinite;
 }
 
-.about-image {
-  width: 100%;
-  max-width: 280px;
-  height: auto;
-  border-radius: 16px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
-  object-fit: cover;
+@keyframes about-scroll-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
 }
 
-@media (min-width: 640px) {
-  .about-image {
-    max-width: 320px;
-  }
-}
-
-@media (min-width: 768px) {
-  .about-image {
-    max-width: 100%;
-  }
-}
-
-/* Text Container */
-.about-text-container {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-}
-
-/* Section Styling */
-.about-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.about-section-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.025em;
-  border-bottom: 2px solid #e2e8f0;
-  padding-bottom: 0.5rem;
-}
-
-@media (min-width: 640px) {
-  .about-section-title {
-    font-size: 1.625rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .about-section-title {
-    font-size: 1.75rem;
-  }
-}
-
-.about-text {
-  line-height: 1.8;
-  color: #475569;
-  font-size: 1rem;
-  margin: 0;
-}
-
-@media (min-width: 640px) {
-  .about-text {
-    font-size: 1.05rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .about-text {
-    font-size: 1.1rem;
-  }
-}
-
-.about-text a {
-  color: #3b82f6;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-
-.about-text a:hover {
-  color: #2563eb;
+.about-bio a {
+  color: inherit;
+  white-space: nowrap;
   text-decoration: underline;
+  text-decoration-color: #f8d79e;
+  text-underline-offset: 0.15em;
 }
 
-/* Experience Cards Grid */
-.about-experience-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 640px) {
-  .about-experience-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .about-experience-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.about-experience-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.5rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.about-experience-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
-  border-color: #cbd5e1;
-}
-
-.about-experience-title {
-  font-size: 1.15rem;
+.about-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 2.5vw, 24px);
+  margin-top: 0.5em;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: #0f172a;
-  margin-bottom: 0.75rem;
-  letter-spacing: -0.015em;
 }
 
-.about-experience-text {
-  line-height: 1.7;
-  color: #475569;
-  font-size: 0.95rem;
+.about-contact a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-underline-offset: 0.25em;
+}
+
+.about-contact a:focus-visible {
+  outline: 2px solid #f8d79e;
+  outline-offset: 2px;
+}
+
+.about-story[data-bio-visible] .about-bio a { pointer-events: auto; }
+
+.about-bio:focus-within { opacity: 1; }
+.about-foreground:has(.about-bio:focus-within) .about-title { opacity: 0; }
+
+/* Plane 3 (z-near): Foreground frailejones bleeding cleanly off bottom-right */
+.about-flora {
+  position: absolute;
+  right: -8%;
+  bottom: -5%;
+  width: min(69vw, 102svh);
+  max-width: none;
+  height: auto;
+  z-index: 3;
+  opacity: calc(1 - var(--flora-out));
+  pointer-events: none;
+  transform-origin: 90% 100%;
+  transform: translate3d(
+      calc(14% * var(--about-progress) + var(--about-px) * 22px + 8vw * var(--flora-out)),
+      calc(var(--about-py) * 10px),
+      0
+    )
+    scale(calc(1 + 0.30 * var(--about-progress)));
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Chapter 2: Full-Bleed El Titanic Rock of Güejar Canyon (Final Section)
+   ========================================================================== */
+.about-canyon {
+  position: relative;
+  height: 168svh;
+}
+
+.about-river {
+  opacity: var(--river-in);
+  display: flex;
+  align-items: center;
+  will-change: opacity;
+}
+
+.about-river::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(5, 24, 17, 0.82) 0%,
+    rgba(5, 24, 17, 0.48) 42%,
+    transparent 72%
+  );
+}
+
+.about-water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 42% center;
+  z-index: 0;
+  transform: scale(calc(1 + 0.13 * var(--about-flow)));
+  will-change: transform;
+}
+
+.about-rock {
+  position: absolute;
+  top: -12%;
+  right: -5%;
+  width: min(65vw, 102svh);
+  height: 99%;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: 60% 80%;
+  transform: translate3d(calc(var(--about-flow) * 5.5vw), 0, 0)
+    scale(calc(1 + var(--about-flow) * 0.11));
+  will-change: transform;
+}
+
+.about-rock img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+}
+
+/* Soft water reflection of El Titanic rock on the emerald Güejar River */
+.about-rock::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/about/titanic.webp') center / 100% 100% no-repeat;
+  transform: translateY(75%) scaleY(-0.62);
+  opacity: 0.27;
+  filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to top, black, transparent 55%);
+  mask-image: linear-gradient(to top, black, transparent 55%);
+}
+
+.about-canyon-story {
+  opacity: calc(var(--caption-in) * var(--caption-hold, 1));
+  position: relative;
+  z-index: 3;
+  width: min(52%, 680px);
+  padding: clamp(28px, 6vw, 88px);
+  transform: translate3d(0, calc((0.5 - var(--about-flow)) * 12svh), 0);
+  will-change: transform;
+}
+
+.about-canyon-story h2 {
+  font-family: 'Instrument Serif Local', 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(62px, min(8.2vw, 13.5svh), 156px);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  color: #fff5dd;
   margin: 0;
 }
 
-.about-experience-text strong {
-  color: #0f172a;
-  font-weight: 600;
+.about-canyon-story p {
+  margin: clamp(18px, 2.8svh, 30px) 0 0;
+  max-width: 36ch;
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+  color: #f6edd6;
 }
 
-/* About List */
-.about-list {
-  list-style-type: disc;
-  padding-left: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.about-canyon-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: clamp(14px, 2.2svh, 24px);
+  font-size: clamp(16px, 1.2vw, 18px);
+  font-weight: 500;
+  color: #fff5dd;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: rgba(255, 245, 221, 0.55);
+  transition: opacity 180ms ease, text-decoration-color 180ms ease;
 }
 
-.about-list li {
-  color: #475569;
-  line-height: 1.7;
-  font-size: 1rem;
+.about-canyon-link:hover {
+  color: #fff5dd;
+  opacity: 0.84;
+  text-decoration-color: #fff5dd;
 }
 
-@media (min-width: 640px) {
-  .about-list li {
-    font-size: 1.05rem;
+/* ==========================================================================
+   Mobile & Narrow Viewports
+   ========================================================================== */
+@media (max-width: 740px) and (orientation: portrait), (max-width: 539px) {
+  .about-back {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(18px, env(safe-area-inset-left));
+    font-size: 15px;
+  }
+
+  .about-title {
+    top: max(13svh, calc(env(safe-area-inset-top) + 54px));
+    font-size: clamp(54px, 15.5vw, 88px);
+    padding: 0 16px;
+  }
+
+  .about-portrait {
+    left: -3%;
+    bottom: -3svh;
+    height: min(56svh, 460px);
+  }
+
+  .about-flora {
+    width: min(108vw, 64svh);
+    right: -30%;
+    bottom: -3%;
+  }
+
+  .about-bio {
+    top: max(12svh, calc(env(safe-area-inset-top) + 57px));
+    left: 50%;
+    transform: translate3d(-50%, calc(6svh * (1 - var(--about-progress))), 0);
+    width: min(87vw, 440px);
+    text-align: center;
+    font-size: clamp(15px, min(4.1vw, 2.5svh), 18px);
+    line-height: 1.48;
+    text-align: left;
+    padding: 0 2px;
+  }
+
+  .about-vista::after {
+    background: radial-gradient(
+      ellipse 145% 41% at 50% 29%,
+      rgba(17, 29, 24, 0.71) 0%,
+      rgba(17, 29, 24, 0.61) 32%,
+      rgba(17, 29, 24, 0.18) 68%,
+      transparent 92%
+    );
+  }
+
+  .about-river {
+    align-items: flex-end;
+  }
+
+  .about-river::before {
+    background: linear-gradient(
+      0deg,
+      rgba(6, 29, 24, 0.94) 0%,
+      rgba(6, 29, 24, 0.72) 38%,
+      transparent 72%
+    );
+  }
+
+  .about-water {
+    object-position: 50% center;
+  }
+
+  .about-rock {
+    top: -3%;
+    right: -36%;
+    width: 122vw;
+    height: 78%;
+  }
+
+  .about-canyon-story {
+    width: 100%;
+    padding: 24px 24px 10svh;
+    transform: none;
+  }
+
+  .about-canyon-story h2 {
+    font-size: clamp(50px, 14.5vw, 76px);
+  }
+
+  .about-canyon-story p {
+    font-size: 16px;
+    max-width: 34ch;
   }
 }
 
-@media (min-width: 768px) {
-  .about-list li {
-    font-size: 1.1rem;
+@media (min-width: 741px) and (max-width: 1024px) and (orientation: portrait) {
+  .about-portrait { left: 0; height: 62svh; }
+  .about-bio {
+    top: 29%;
+    left: 32%;
+    width: 55%;
+    font-size: clamp(17px, 2.3vw, 20px);
+  }
+  .about-flora { width: 82vw; right: -13%; }
+}
+
+@media (max-width: 385px) and (max-height: 700px) and (orientation: portrait) {
+  .about-portrait {
+    height: calc((56 - 17 * var(--about-progress)) * 1svh);
   }
 }
 
-.about-list strong {
-  color: #0f172a;
-  font-weight: 600;
+@media (min-width: 540px) and (orientation: landscape) and (max-height: 550px) {
+  .about-back { top: max(6px, env(safe-area-inset-top)); }
+  .about-title { top: 7svh; font-size: min(11vw, 20svh); }
+  .about-bio {
+    top: 19%;
+    left: 29%;
+    width: 49%;
+    font-size: clamp(16px, min(2.5vw, 4.5svh), 19px);
+  }
+  .about-portrait { height: min(78svh, 48vw); }
+}
+
+@media (min-width: 540px) and (orientation: landscape) and (max-height: 400px) {
+  .about-bio {
+    left: 27%;
+    width: min(65%, 580px);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .about-land,
+  .about-canyon {
+    height: 100svh;
+  }
+
+  .about-hills,
+  .about-portrait,
+  .about-flora,
+  .about-water,
+  .about-rock,
+  .about-canyon-story {
+    transform: none;
+  }
+
+  .about-title {
+    top: 7svh;
+    opacity: calc(1 - var(--intro-out));
+    transform: none;
+  }
+
+  .about-vista::after {
+    opacity: 0.75;
+  }
+
+  .about-bio {
+    opacity: calc(1 - var(--intro-out));
+    transform: none;
+    top: 28%;
+  }
+
+  .about-scroll-arrow { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 540px) and (orientation: landscape) and (max-height: 550px) {
+  .about-bio { top: 29%; }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 740px) and (orientation: portrait),
+       (prefers-reduced-motion: reduce) and (max-width: 539px) {
+  .about-title {
+    top: max(10svh, calc(env(safe-area-inset-top) + 50px));
+  }
+  .about-bio {
+    top: max(22svh, calc(env(safe-area-inset-top) + 112px));
+    transform: translateX(-50%);
+  }
+  .about-vista::after {
+    opacity: 1;
+    background: radial-gradient(ellipse 140% 39% at 50% 42%,
+      rgba(17, 29, 24, 0.75), rgba(17, 29, 24, 0.57) 40%, transparent 90%);
+  }
 }

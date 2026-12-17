@@ -1,109 +1,243 @@
-import Footer from '../components/Footer'
-import { FileText } from 'lucide-react' // Assuming you are using lucide-react or similar for icons
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './About.css'
 
-function About() {
-  return (
-    <div className="about-page min-h-screen bg-light-bg">
-      <main className="container mx-auto px-4 md:px-6 py-12 sm:py-16">
-        <h1 className="about-title">About</h1>
+// Eased ranges of the same scroll distance, with no time-based animation.
+function fade(position, start, end) {
+  const t = Math.max(0, Math.min(1, (position - start) / (end - start)))
+  return t * t * (3 - 2 * t)
+}
 
-        <div className="about-content-wrapper">
-          {/* Image Side */}
-          <div className="about-image-container flex flex-col items-center gap-4">
+export default function About({ showCanyon = false }) {
+  const rootRef = useRef(null)
+  const landRef = useRef(null)
+  const canyonRef = useRef(null)
+  const [overCanyon, setOverCanyon] = useState(false)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const land = landRef.current
+    const canyon = canyonRef.current
+    if (!root || !land) return undefined
+
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const coarseQuery = window.matchMedia('(pointer: coarse)')
+    let canyonReady = false
+    let disposed = false
+
+    let rafId = null
+    let targetPx = 0
+    let targetPy = 0
+    let currentPx = 0
+    let currentPy = 0
+
+    const applyMotion = () => {
+      rafId = null
+      const isReduced = reducedQuery.matches
+      let introOut = 0
+
+      // Hold the last hero frame until the canyon can paint over it.
+      if (canyon) {
+        const { top } = canyon.getBoundingClientRect()
+        if (!canyonReady && top < window.innerHeight) return
+        const crossing = 1 - top / window.innerHeight
+        const river = fade(crossing, .14, .5)
+        const caption = fade(crossing, .7, .95)
+        introOut = fade(crossing, .02, .25)
+        root.style.setProperty('--intro-out', introOut)
+        root.style.setProperty('--river-in', river)
+        root.style.setProperty('--portrait-out', fade(crossing, .5, .71))
+        root.style.setProperty('--flora-out', fade(crossing, .52, .8))
+        root.style.setProperty('--caption-in', caption)
+        canyon.inert = caption === 0
+        setOverCanyon(river > .45)
+
+        const canyonTravel = Math.max(1, canyon.offsetHeight - window.innerHeight)
+        const flow = isReduced ? 0 : Math.max(0, Math.min(1, -top / canyonTravel))
+        root.style.setProperty('--about-flow', flow.toFixed(4))
+      }
+
+      // Chapter 1 (Páramo opening) scroll progress: 0 -> 1
+      const landRect = land.getBoundingClientRect()
+      const landTravel = Math.max(1, land.offsetHeight - window.innerHeight)
+      const progress = isReduced
+        ? 1
+        : Math.max(0, Math.min(1, -landRect.top / landTravel))
+
+      root.style.setProperty('--about-progress', progress.toFixed(4))
+      root.toggleAttribute('data-bio-visible', progress >= 0.43 && introOut < 0.5)
+
+      if (!isReduced && !coarseQuery.matches) {
+        currentPx += (targetPx - currentPx) * 0.12
+        currentPy += (targetPy - currentPy) * 0.12
+        root.style.setProperty('--about-px', currentPx.toFixed(4))
+        root.style.setProperty('--about-py', currentPy.toFixed(4))
+
+        if (Math.abs(targetPx - currentPx) > 0.002 || Math.abs(targetPy - currentPy) > 0.002) {
+          rafId = window.requestAnimationFrame(applyMotion)
+        }
+      } else {
+        root.style.setProperty('--about-px', '0')
+        root.style.setProperty('--about-py', '0')
+      }
+    }
+
+    const schedule = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(applyMotion)
+      }
+    }
+
+    const onPointerMove = (e) => {
+      if (reducedQuery.matches || coarseQuery.matches) return
+      targetPx = (e.clientX / window.innerWidth - 0.5) * 2
+      targetPy = (e.clientY / window.innerHeight - 0.5) * 2
+      schedule()
+    }
+
+    const onPointerLeave = () => {
+      targetPx = 0
+      targetPy = 0
+      schedule()
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('mouseleave', onPointerLeave)
+    reducedQuery.addEventListener('change', schedule)
+
+    // Decode the real display elements. If the rock is unavailable the
+    // river can stand alone. Without water keep the páramo as the backdrop.
+    if (canyon) {
+      const water = canyon.querySelector('.about-water')
+      const rock = canyon.querySelector('.about-rock img')
+      Promise.allSettled([water.decode(), rock.decode()]).then(([river, formation]) => {
+        if (disposed || river.status === 'rejected') return
+        if (formation.status === 'rejected') rock.parentElement.hidden = true
+        canyonReady = true
+        schedule()
+      })
+    }
+    applyMotion()
+
+    return () => {
+      disposed = true
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('mouseleave', onPointerLeave)
+      reducedQuery.removeEventListener('change', schedule)
+    }
+  }, [showCanyon])
+
+  return (
+    <div ref={rootRef} className="about-story">
+      <Link
+        to="/"
+        className={`about-back ${overCanyon ? 'about-back--light' : ''}`}
+      >
+        ← Home
+      </Link>
+
+      {/* Chapter 1: Original immersive Colombian páramo opening */}
+      <section ref={landRef} className="about-land" aria-label="Introduction">
+        <div className="about-vista">
+          <img
+            className="about-hills"
+            src="/about/paramo.webp"
+            alt="Colombian páramo mountains and highland lagoon at sunrise"
+            draggable={false}
+          />
+        </div>
+
+        <div className="about-foreground">
+          <h1 className="about-title">Hi, I’m Lucas.</h1>
+
+          <div className="about-portrait">
             <img
-              src="/Happy_lucas.jpeg"
-              alt="Lucas Gómez-Tobón"
-              className="about-image"
+              src="/about/lucas-cutout.webp"
+              alt="Lucas Gómez-Tobón looking up in the Colombian páramo"
+              draggable={false}
             />
-            {/* CV Download Button */}
+          </div>
+
+          <div className="about-bio">
+            <p>
+              I’m a Google-funded third-year CS PhD student at the University of Waterloo,
+              advised by the amazing <a href="https://edithlaw.ca/" target="_blank" rel="noopener noreferrer">Edith Law</a>.
+              I’m also an Applied ML intern at the Vector Institute.
+            </p>
+            <p>
+              Before CS, I was a finance bro, leading the risk management department of a
+              multinational investment and brokerage firm. I earned BA and MA degrees in
+              Economics from Universidad de los Andes.
+            </p>
+            <nav className="about-contact" aria-label="Contact links">
+              <a href="https://www.linkedin.com/in/lucasgomeztobon" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+              <a href="mailto:lgomezto@uwaterloo.ca">Email</a>
+              <a href="https://github.com/lgomezt" target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            </nav>
+          </div>
+
+          <div className="about-scroll-cue" aria-hidden="true">
+            <span>Scroll to explore</span>
+            <span className="about-scroll-arrow">↓</span>
+          </div>
+
+          <img
+            className="about-flora"
+            src="/about/flora.webp"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+        </div>
+      </section>
+
+      {/* Chapter 2: Full-bleed El Titanic rock of Güejar Canyon (stops here) */}
+      {showCanyon && <section ref={canyonRef} className="about-canyon" aria-label="Mochileros x Colombia">
+        <div className="about-river">
+          <img
+            className="about-water"
+            src="/about/water.webp"
+            alt="Emerald river inside Güejar Canyon"
+            draggable={false}
+          />
+
+          <div className="about-rock" aria-hidden="true">
+            <img
+              src="/about/titanic.webp"
+              alt="El Titanic rock formation in Güejar Canyon"
+              draggable={false}
+            />
+          </div>
+
+          <div className="about-canyon-story">
+            <h2>
+              Mochileros
+              <br />x Colombia
+            </h2>
+            <p>
+              In 2018, a trip to Quibdó brought a group of friends and me together. We started
+              Mochileros x Colombia to help communities welcome travelers on their own terms.
+            </p>
             <a
-              href="/Lucas Gomez - CV (2025-11).pdf"
+              href="https://mochileros.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-lg hover:bg-primary-hover transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              className="about-canyon-link"
             >
-              <FileText size={18} />
-              <span className="font-medium">CV</span>
+              Visit Mochileros ↗
             </a>
           </div>
-
-          {/* Content Side */}
-          <div className="about-text-container">
-
-            {/* Current Role - Updated with Project Names */}
-            <section className="about-section">
-              <h2 className="about-section-title">Current Role</h2>
-              <p className="about-text">
-                I am a PhD student at the University of Waterloo advised by <a href="https://edithlaw.ca" target="_blank" rel="noopener noreferrer">Edith Law</a>.
-                I characterize myself as a <strong>builder who runs experiments</strong>: I engineer full-stack platforms to measure the causal mechanisms of AI interventions.
-              </p>
-
-              <p className="about-text">
-                My research targets two specific problems:
-              </p>
-              <ul className="about-list">
-                <li>
-                  <strong><a href="/blog/social-agentics">Social Agentics:</a></strong> How do AI agents navigate social ambiguity? I developed the <strong>Coordination Laboratory</strong>, a multi-agent testbed that uses Activity Theory and personas (inspired by <em>The Office</em>) to simulate complex workplace negotiations.
-                </li>
-                <li>
-                  <strong><a href="/blog/teaching-the-agent">AI for Education:</a></strong> Students often passively consume AI outputs. I design "learning-by-teaching" systems, such as <strong>Learning by Debugging</strong>, where students must identify and correct intentional errors made by an AI peer.
-                </li>
-              </ul>
-            </section>
-
-            {/* Teaching - Added Futures Lab */}
-            <section className="about-section">
-              <h2 className="about-section-title">Teaching & Service</h2>
-              <p className="about-text">
-                Beyond research, I actively teach:
-              </p>
-              <ul className="about-list">
-                <li>
-                  <strong>Futures Lab Workshop:</strong> I co-organize an 8-week workshop on GenAI-driven product design at UWaterloo.
-                </li>
-                <li>
-                  <strong>Adjunct Professor:</strong> I teach <a href="https://github.com/lgomezt/Intro_Python" target="_blank" rel="noopener noreferrer">Introduction to Python</a> at Universidad de los Andes.
-                </li>
-              </ul>
-            </section>
-
-            {/* Professional Experience - Injected TidyX and Impact */}
-            <section className="about-section">
-              <h2 className="about-section-title">Professional Background</h2>
-              <p className="about-text">
-                My background is in Economics (M.A. & B.A.), but I spent my pre-PhD career building data products and managing risk.
-              </p>
-
-              <div className="about-experience-grid">
-                <div className="about-experience-card">
-                  <h3 className="about-experience-title">Financial Risk Management</h3>
-                  <p className="about-experience-text">
-                    Led the <span className="font-bold">Financial Risk department</span> for a major stockbroker, overseeing operations in Colombia, Panamá, and Miami. I managed risk for over <strong>$4.8 billion USD in AUM</strong>.
-                  </p>
-                </div>
-
-                <div className="about-experience-card">
-                  <h3 className="about-experience-title">Engineering & Applied Math</h3>
-                  <p className="about-experience-text">
-                    At <a href="https://quantil.co/en/" target="_blank" rel="noopener noreferrer">Quantil</a>, I progressed to Deputy Director of Data Mining. I developed <strong><a href="https://tidyx.readthedocs.io/en/latest/">tidyX</a></strong> (an open-source library with 7k+ downloads) and deployed production ML models for credit scoring and fraud detection.
-                  </p>
-                </div>
-
-                <div className="about-experience-card">
-                  <h3 className="about-experience-title">Economic Research</h3>
-                  <p className="about-experience-text">
-                    Started as a Research Assistant at CEDE, where I cut my teeth on large-scale data processing, including analyzing <strong>45 million tweets</strong> to map political polarization.
-                  </p>
-                </div>
-              </div>
-            </section>
-          </div>
         </div>
-      </main>
-      <Footer />
+      </section>}
     </div>
   )
 }
-
-export default About

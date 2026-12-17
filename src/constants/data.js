@@ -95,19 +95,6 @@ export const PUBLICATIONS = [
 
 export const PROJECTS = [
   {
-    id: 'teaching-the-agent',
-    image: '/webvideo.gif',
-    title: 'Teaching the Agent',
-    description: 'We learn better when we teach. We\'re designing agents that act as **less knowledgeable peers** to be taught by users.',
-    abstract: '',
-    tags: ['Education', 'Learning'],
-    links: [],
-    authors: 'Lucas Gómez-Tobón',
-    year: "2025",
-    status: 'in-progress',
-    type: 'project',
-  },
-  {
     id: 'social-agentics',
     image: '/social_agentics_theoffice.jpeg',
     title: 'Social Agentics',
@@ -174,8 +161,8 @@ export const NEWS = [
   {
     id: 'news-6',
     date: '2025-10-22',
-    content: 'My research on [Learning by Teaching](/blog/teaching-the-agent) has been integrated into the new **Google Chair in the Future of Work and Learning.**',
-    blog: '/blog/teaching-the-agent',
+    content: 'My research on [Learning by Teaching](/research/explain-it-or-show-it) has been integrated into the new **Google Chair in the Future of Work and Learning.**',
+    blog: '/research/explain-it-or-show-it',
     visible: true,
   },
 ];
