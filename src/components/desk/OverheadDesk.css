@@ -120,6 +120,37 @@
   opacity: 0.78;
 }
 
+.desk-touch-hint {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  html:has(.overhead-desk-root),
+  body:has(.overhead-desk-root) {
+    background-color: #d69868;
+  }
+
+  .desk-touch-hint {
+    display: block;
+    color: #4a3020;
+    font-size: .6875rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .overhead-touch-hint {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .sp-touch-hint {
+    margin: .35rem 0 0;
+  }
+}
+
 .overhead-nav-link--active::after {
   content: '';
   position: absolute;
@@ -226,6 +257,10 @@
   pointer-events: none;
   will-change: transform, filter;
   transform-origin: center center;
+}
+
+.overhead-prop--pinned {
+  position: sticky;
 }
 
 .overhead-prop--dragging {
@@ -369,6 +404,10 @@
 .overhead-enter-layer .overhead-prop-img {
   animation: overheadEnterRotateSettle var(--enter-dur, 1s) cubic-bezier(0.16, 1, 0.3, 1)
     var(--enter-delay, 0s) both;
+}
+
+.overhead-enter-layer.overhead-notebook-track {
+  animation: overheadFadeInSoft 300ms ease-out both;
 }
 
 .overhead-enter-layer--waiting {
@@ -542,10 +581,6 @@
 }
 
 .notebook-notes a:focus-visible { outline: 2px solid #87410c; outline-offset: 3px; }
-
-[data-prop-id="moleskine"] {
-  translate: 0 var(--travel, 0px);
-}
 
 .notebook-notes--single {
   background: url('/desk/overhead/moleskine-notebook.webp') 98% 10% / 195% 110% no-repeat;

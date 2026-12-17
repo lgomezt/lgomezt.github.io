@@ -91,6 +91,7 @@ function getLampArmPivot(arm) {
 
 const notebookHeight = 520
 const turnTravel = 630
+const notebookPinTop = ({ h, scale }) => (h - notebookHeight * scale) / 2
 const stageHeight = ({ isMobile, v1CanonH }) =>
   v1CanonH + (isMobile ? notebookHeight + turnTravel + 224 : Math.max(v1CanonH, 1000))
 const propHeight = prop => prop.height ?? prop.width * ASSET_META[prop.assetKey].aspect
@@ -517,7 +518,7 @@ export default function OverheadDesk() {
           io.disconnect()
         }
       },
-      { threshold: 0.08 }
+      { rootMargin: '0px 0px 100px' }
     )
     io.observe(el)
     return () => io.disconnect()
@@ -554,44 +555,6 @@ export default function OverheadDesk() {
   vpRef.current = vp
 
   const dragSessionRef = useRef(null)
-  const travel = useRef(0)
-
-  useEffect(() => {
-    if (!vp.isMobile) {
-      travel.current = 0
-      return
-    }
-    const stage = stageRef.current
-    const prop = stage.querySelector('[data-prop-id="moleskine"]')
-    const book = prop.querySelector('.notebook-notes')
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    function scrollBook() {
-      const center = (window.innerHeight / 2 - stage.getBoundingClientRect().top) / vp.scale
-      const offset = clamp(center - vp.v1CanonH - 112 - notebookHeight / 2, 0, turnTravel)
-      travel.current = offset
-      prop.style.setProperty('--travel', `${offset * vp.scale}px`)
-      const progress = clamp((offset - 135) / 360, 0, 1)
-      const t = reduced.matches ? Math.round(progress) : progress * progress * (3 - 2 * progress)
-      // Reflect the lifted corner across the diagonal crease. The paper
-      // and its reverse share the same cut, so their edges always meet.
-      const slope = .28 * Math.sin(Math.PI * t)
-      const mid = 100 * (1 - t)
-      const top = mid + slope * 50
-      const bottom = mid - slope * 50
-      prop.style.setProperty('--turn', t)
-      prop.style.setProperty('--cut', `${top}% 0, ${bottom}% 100%`)
-      prop.style.setProperty('--fold', `${mid}%`)
-      prop.style.setProperty('--angle', `${2 * Math.atan(slope * 370 / notebookHeight)}rad`)
-      prop.style.setProperty('--shade', Math.sin(Math.PI * t))
-      book.dispatchEvent(new Event('turn'))
-    }
-    scrollBook()
-    window.addEventListener('scroll', scrollBook, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', scrollBook)
-      prop.style.removeProperty('--travel')
-    }
-  }, [vp])
 
   useEffect(() => {
     const onResize = () => {
@@ -623,37 +586,24 @@ export default function OverheadDesk() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Build offscreen alpha hit-masks for pixel-accurate transparent pass-through
-  useEffect(() => {
-    let cancelled = false
-    const entries = Object.entries(ASSET_META).filter(([k]) => k !== 'rings')
-    entries.forEach(([key, { src }]) => {
-      const img = new Image()
-      img.crossOrigin = 'anonymous'
-      img.onload = () => {
-        if (cancelled) return
-        const maxSide = 160
-        const ratio = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight))
-        const w = Math.max(8, Math.round(img.naturalWidth * ratio))
-        const h = Math.max(8, Math.round(img.naturalHeight * ratio))
-        const canvas = document.createElement('canvas')
-        canvas.width = w
-        canvas.height = h
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })
-        if (!ctx) return
-        ctx.drawImage(img, 0, 0, w, h)
-        const rgba = ctx.getImageData(0, 0, w, h).data
-        const alpha = new Uint8Array(w * h)
-        for (let i = 0; i < w * h; i++) {
-          alpha[i] = rgba[i * 4 + 3]
-        }
-        hitMasksRef.current[key] = { w, h, alpha }
-      }
-      img.src = src
-    })
-    return () => {
-      cancelled = true
+  // Derive the hit mask from the image already displayed on the desk.
+  const cacheHitMask = useCallback((key, img) => {
+    if (hitMasksRef.current[key] || !img.naturalWidth || !img.naturalHeight) return
+    const ratio = Math.min(1, 160 / Math.max(img.naturalWidth, img.naturalHeight))
+    const w = Math.max(8, Math.round(img.naturalWidth * ratio))
+    const h = Math.max(8, Math.round(img.naturalHeight * ratio))
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(img, 0, 0, w, h)
+    const rgba = ctx.getImageData(0, 0, w, h).data
+    const alpha = new Uint8Array(w * h)
+    for (let i = 0; i < alpha.length; i++) {
+      alpha[i] = rgba[i * 4 + 3]
     }
+    hitMasksRef.current[key] = { w, h, alpha }
   }, [])
 
   // Calibrate exact Instrument Serif font size (matches abc.cjs 720px target at 1672px desktop)
@@ -724,10 +674,10 @@ export default function OverheadDesk() {
   )
 
   const hitTestProp = useCallback(
-    (prop, canonX, canonY) => {
+    (prop, canonX, canonY, pinOffset) => {
       const h = propHeight(prop)
       const cx = prop.x + prop.width * 0.5
-      const cy = prop.y + (prop.height ? travel.current : 0) + h * 0.5
+      const cy = prop.y + pinOffset + h * 0.5
       const dx = canonX - cx
       const dy = canonY - cy
       const rad = (-prop.rotation * Math.PI) / 180
@@ -750,7 +700,8 @@ export default function OverheadDesk() {
       const stage = stageRef.current
       if (!stage) return null
       const rect = stage.getBoundingClientRect()
-      const scale = vpRef.current.scale
+      const viewport = vpRef.current
+      const { scale } = viewport
       const canonX = (clientX - rect.left) / scale
       const canonY = (clientY - rect.top) / scale
 
@@ -760,7 +711,10 @@ export default function OverheadDesk() {
 
       const sorted = [...propsRef.current].sort((a, b) => b.z - a.z)
       for (const prop of sorted) {
-        if (hitTestProp(prop, canonX, canonY)) {
+        const pinOffset = prop.height
+          ? clamp((notebookPinTop(viewport) - rect.top) / scale - prop.y, 0, turnTravel)
+          : 0
+        if (hitTestProp(prop, canonX, canonY, pinOffset)) {
           return { kind: 'prop', prop, canonX, canonY }
         }
       }
@@ -793,7 +747,11 @@ export default function OverheadDesk() {
     for (const surface of candidates) {
       const sh = propHeight(surface)
       const scx = surface.x + surface.width * 0.5
-      const scy = surface.y + (surface.height ? travel.current : 0) + sh * 0.5
+      const viewport = vpRef.current
+      const pinOffset = surface.height
+        ? clamp((notebookPinTop(viewport) - stageRef.current.getBoundingClientRect().top) / viewport.scale - surface.y, 0, turnTravel)
+        : 0
+      const scy = surface.y + pinOffset + sh * 0.5
       const dx = bowlX - scx
       const dy = bowlY - scy
       const srad = (-surface.rotation * Math.PI) / 180
@@ -1043,19 +1001,23 @@ export default function OverheadDesk() {
       if (e.target.closest('nav a, nav button, .notebook-notes a')) return
       const { clientX: x, clientY: y, identifier } = e.touches[0]
       const target = pickTarget(x, y)
-      if (target) pending = { x, y, identifier, time: e.timeStamp, book: target.prop?.id === 'moleskine' }
+      if (target) pending = { x, y, identifier }
     }
 
     const onTouchMove = (e) => {
       if (e.touches.length !== 1) return
       const t = e.touches[0]
       if (pending) {
-        const { x, y, identifier, time, book } = pending
+        const { x, y, identifier } = pending
         const dx = t.clientX - x
         const dy = t.clientY - y
         if (Math.hypot(dx, dy) < 6) return
+        if (isPageSwipe(dx, dy)) {
+          pending = null
+          return
+        }
+        if (!e.cancelable) return
         pending = null
-        if ((book && Math.abs(dy) >= Math.abs(dx)) || !e.cancelable || isPageSwipe(dx, dy, e.timeStamp - time)) return
         beginInteraction(x, y, identifier, true)
       }
       if (!dragSessionRef.current?.isTouch || !e.cancelable) return
@@ -1125,7 +1087,7 @@ export default function OverheadDesk() {
   const getResponsiveShadow = (prop, isLifted) => {
     const h = propHeight(prop)
     const cx = prop.x + prop.width * 0.5
-    const cy = prop.y + (prop.height ? travel.current : 0) + h * 0.5
+    const cy = prop.y + h * 0.5
 
     const vx = cx - lightOriginX
     const vy = cy - lightOriginY
@@ -1316,7 +1278,7 @@ export default function OverheadDesk() {
           left: 0,
           right: 0,
           top: `${v1HeightPx + Math.round(60 * vp.scale)}px`,
-          height: '120px',
+          bottom: 0,
           pointerEvents: 'none',
         }}
       />
@@ -1358,6 +1320,7 @@ export default function OverheadDesk() {
         const wPx = prop.width * vp.scale
         const xPx = prop.x * vp.scale
         const yPx = prop.y * vp.scale
+        const pinned = prop.id === 'moleskine' && vp.isMobile
         const liftScale = isLifted ? 1.032 : 1
         const effectiveZ = isLifted ? 58 : prop.z
         const enterCfg = ENTRANCE_CONFIG[prop.id]
@@ -1375,9 +1338,10 @@ export default function OverheadDesk() {
           <div
             key={prop.id}
             data-sheet={prop.id.startsWith('paper-') ? '' : undefined}
-            className={wrapClass}
+            className={pinned ? `${wrapClass} overhead-notebook-track` : wrapClass}
             style={{
               zIndex: effectiveZ,
+              ...(pinned && { top: yPx, bottom: 'auto', height: (notebookHeight + turnTravel) * vp.scale }),
               '--enter-x': `${Math.round((enterCfg?.x || 0) * enterScale)}px`,
               '--enter-y': `${Math.round((enterCfg?.y || 0) * enterScale)}px`,
               '--enter-rot': `${enterCfg?.rot || 0}deg`,
@@ -1387,18 +1351,29 @@ export default function OverheadDesk() {
           >
             <div
               data-prop-id={prop.id}
-              className={`overhead-prop ${isLifted ? 'overhead-prop--dragging' : 'overhead-prop--settled'}`}
+              className={`overhead-prop ${isLifted ? 'overhead-prop--dragging' : 'overhead-prop--settled'}${pinned ? ' overhead-prop--pinned' : ''}`}
               style={{
                 width: `${wPx}px`,
                 height: prop.height && prop.height * vp.scale,
-                transform: `translate3d(${xPx}px, ${yPx}px, 0) rotate(${prop.rotation}deg) scale(${liftScale})`,
+                top: pinned ? notebookPinTop(vp) : undefined,
+                transform: `translate3d(${xPx}px, ${pinned ? 0 : yPx}px, 0) rotate(${prop.rotation}deg) scale(${liftScale})`,
                 filter: getResponsiveShadow(prop, isLifted),
               }}
             >
-              {prop.id === 'moleskine' && <Notebook mobile={vp.isMobile} top={yPx} scale={vp.scale} />}
+              {prop.id === 'moleskine' && (
+                <Notebook
+                  mobile={pinned}
+                  top={yPx}
+                  scale={vp.scale}
+                  pinTop={notebookPinTop(vp)}
+                  turnTravel={turnTravel}
+                />
+              )}
               {!(prop.id === 'moleskine' && vp.isMobile) && (
                 <img
                   src={ASSET_META[prop.assetKey].src}
+                  loading={isV2 ? 'lazy' : undefined}
+                  onLoad={(event) => cacheHitMask(prop.assetKey, event.currentTarget)}
                   alt=""
                   draggable={false}
                   className="overhead-prop-img"
@@ -1496,6 +1471,7 @@ export default function OverheadDesk() {
         >
           <img
             src={ASSET_META.lampArm.src}
+            onLoad={(event) => cacheHitMask('lampArm', event.currentTarget)}
             alt=""
             draggable={false}
             className="overhead-prop-img"
@@ -1518,6 +1494,7 @@ export default function OverheadDesk() {
         >
           <img
             src={ASSET_META.lampHead.src}
+            onLoad={(event) => cacheHitMask('lampHead', event.currentTarget)}
             alt=""
             draggable={false}
             className="overhead-prop-img"
@@ -1544,6 +1521,9 @@ export default function OverheadDesk() {
         </span>
         .
       </h1>
+      <p className="desk-touch-hint overhead-touch-hint" style={{ top: `${Math.round(v1HeightPx * (vp.isMobile ? 0.59 : 0.76))}px` }}>
+        Drag objects sideways
+      </p>
       </div>
 
       {/* Side Projects section directly below the Moleskine notebook */}

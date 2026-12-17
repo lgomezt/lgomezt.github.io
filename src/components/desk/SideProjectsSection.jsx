@@ -10,6 +10,7 @@ import './SideProjectsSection.css'
 
 const STORAGE_KEY = 'lgomezt_side_projects_positions_v1'
 const DRAG_THRESHOLD_PX = 6
+const HOLD_DELAY_MS = 380
 
 const INITIAL_OFFSETS = {
   hips: { x: 0, y: 0 },
@@ -52,10 +53,12 @@ export default function SideProjectsSection({
   const printerApiRef = useRef(null)
   const propRefs = useRef({})
   const dragRef = useRef(null)
-  const draggedRecentlyRef = useRef({})
+  const suppressClickRef = useRef({})
+  const previewTimerRef = useRef(null)
   const zCounterRef = useRef(10)
   const lastPortrait = useRef(portrait)
 
+  const [nearDesk, setNearDesk] = useState(false)
   const [offsets, setOffsets] = useState(loadSavedOffsets)
   const [zOrders, setZOrders] = useState({ hips: 2, times: 3, parcheh: 4 })
   const [draggingId, setDraggingId] = useState(null)
@@ -63,6 +66,8 @@ export default function SideProjectsSection({
 
   const offsetsRef = useRef(offsets)
   offsetsRef.current = offsets
+
+  useEffect(() => () => window.clearTimeout(previewTimerRef.current), [])
 
   // Persist dragged offsets in sessionStorage so return/navigation preserves desk layout
   useEffect(() => {
@@ -74,8 +79,24 @@ export default function SideProjectsSection({
     }
   }, [offsets, draggingId])
 
+  useEffect(() => {
+    const desk = deskRef.current
+    if (typeof IntersectionObserver === 'undefined') {
+      setNearDesk(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setNearDesk(true)
+      observer.disconnect()
+    }, { rootMargin: '400px 0px' })
+    observer.observe(desk)
+    return () => observer.disconnect()
+  }, [])
+
   // Mount Codex's P2 Dot Matrix factory cleanly outside React state (Strict Mode safe!)
   useEffect(() => {
+    if (!nearDesk) return
     const host = printerHostRef.current
     if (!host) return undefined
     const device = createDotMatrix(timesSequence, createNewspaperPage)
@@ -88,7 +109,7 @@ export default function SideProjectsSection({
         printerApiRef.current = null
       }
     }
-  }, [timesSequence])
+  }, [nearDesk, timesSequence])
 
   // Cancel printer motion if page hides / navigates away
   useEffect(() => {
@@ -113,7 +134,9 @@ export default function SideProjectsSection({
       const s = dragRef.current
       if (s?.pointerType !== 'touch' || e.touches.length !== 1 || !e.cancelable) return
       const { clientX, clientY } = e.touches[0]
-      if (s.moved || !isPageSwipe(clientX - s.startX, clientY - s.startY, e.timeStamp - s.startTime)) {
+      const dx = clientX - s.startX
+      const dy = clientY - s.startY
+      if (s.moved || (Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX && !isPageSwipe(dx, dy))) {
         e.preventDefault()
       }
     }
@@ -145,22 +168,34 @@ export default function SideProjectsSection({
     e.stopPropagation()
 
     const cur = offsetsRef.current[id] || { x: 0, y: 0 }
-    draggedRecentlyRef.current[id] = false
-    dragRef.current = {
+    suppressClickRef.current[id] = false
+    const session = {
       id,
       pointerId: e.pointerId,
       pointerType: e.pointerType,
-      startTime: e.timeStamp,
       startX: e.clientX,
       startY: e.clientY,
       origX: cur.x,
       origY: cur.y,
       baseRect: el.getBoundingClientRect(),
       moved: false,
+      previewed: false,
     }
+    dragRef.current = session
 
-    if (e.pointerType === 'touch' && id !== 'times') {
-      setTouchActiveId(id)
+    if (e.pointerType === 'touch') {
+      window.clearTimeout(previewTimerRef.current)
+      setTouchActiveId(null)
+      previewTimerRef.current = window.setTimeout(() => {
+        session.previewed = true
+        if (id === 'times') {
+          // Stop after the current sheet so a hold prints one page.
+          printerApiRef.current?.start()
+          printerApiRef.current?.stop()
+        } else {
+          setTouchActiveId(id)
+        }
+      }, HOLD_DELAY_MS)
     }
 
     try {
@@ -180,9 +215,12 @@ export default function SideProjectsSection({
 
     if (!sess.moved) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return
-      if (sess.pointerType === 'touch' && isPageSwipe(dx, dy, e.timeStamp - sess.startTime)) return
+      if (sess.pointerType === 'touch') {
+        window.clearTimeout(previewTimerRef.current)
+        setTouchActiveId(null)
+        if (isPageSwipe(dx, dy)) return
+      }
       sess.moved = true
-      draggedRecentlyRef.current[id] = true
       setDraggingId(id)
       zCounterRef.current += 1
       const nextZ = zCounterRef.current
@@ -226,27 +264,28 @@ export default function SideProjectsSection({
       // ignore
     }
 
-    const wasTouch = sess.pointerType === 'touch'
-    const didMove = sess.moved
+    const cancelled = e.type === 'pointercancel'
+    suppressClickRef.current[id] = sess.moved || sess.previewed || cancelled
     dragRef.current = null
     setDraggingId(null)
 
-    if (wasTouch && id !== 'times') {
-      window.setTimeout(() => {
-        setTouchActiveId((cur) => (cur === id ? null : cur))
-      }, didMove ? 260 : 1200)
+    if (sess.pointerType === 'touch') {
+      window.clearTimeout(previewTimerRef.current)
+      if (sess.previewed && !sess.moved && !cancelled && id !== 'times') {
+        previewTimerRef.current = window.setTimeout(() => setTouchActiveId(null), 900)
+      } else {
+        setTouchActiveId(null)
+      }
     }
   }
 
   const handleClick = (id) => (e) => {
-    // Suppress navigation if user dragged beyond 6 CSS pixels (keep keyboard Enter working: event.detail === 0)
-    if (draggedRecentlyRef.current[id] && e.detail > 0) {
+    // A hold or drag uses the object in place. Keyboard activation still follows the link.
+    if (suppressClickRef.current[id] && e.detail > 0) {
       e.preventDefault()
       e.stopPropagation()
-      draggedRecentlyRef.current[id] = false
-      return
     }
-    draggedRecentlyRef.current[id] = false
+    suppressClickRef.current[id] = false
   }
 
   return (
@@ -270,8 +309,14 @@ export default function SideProjectsSection({
       <h2 id="side-projects-title" className="side-projects-heading" tabIndex={-1}>
         Side projects
       </h2>
+      <p className="desk-touch-hint sp-touch-hint">Tap to open · Hold to preview</p>
 
-      <div ref={deskRef} className="side-projects-desk">
+      <div
+        ref={deskRef}
+        className="side-projects-desk"
+        data-art-ready={nearDesk ? '' : undefined}
+        onFocusCapture={() => setNearDesk(true)}
+      >
         {/* 1. V1 · Hips Don't Lie — DREAMER Picture Disc */}
         <Link
           ref={(el) => {
@@ -356,7 +401,7 @@ export default function SideProjectsSection({
           <div className="sp-pieces" aria-hidden="true">
             {['Lucas', 'Edith'].map((name) => (
               <span key={name} className={`sp-piece sp-piece--${name.toLowerCase()}`}>
-                <img src="/desk/overhead/parcheh-mark.png" alt="" draggable={false} />
+                {nearDesk && <img src="/desk/overhead/parcheh-mark.webp" alt="" draggable={false} />}
                 <span className="sp-cursor">
                   <svg viewBox="0 0 26 31">
                     <path d="M0 0L24 17.5 13.5 19 9 29Z" stroke="white" strokeLinejoin="round" strokeWidth="2.4" />

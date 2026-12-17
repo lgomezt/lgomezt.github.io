@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { pageWriter } from './notebookInk'
 
@@ -12,14 +12,28 @@ function fadePage(page) {
   })
 }
 
-export default function Notebook({ mobile, top, scale }) {
+function setFold(book, turn) {
+  const shade = Math.sin(Math.PI * turn)
+  const slope = .28 * shade
+  const middle = 100 * (1 - turn)
+  book.style.setProperty('--cut', `${middle + slope * 50}% 0, ${middle - slope * 50}% 100%`)
+  book.style.setProperty('--fold', `${middle}%`)
+  book.style.setProperty('--angle', `${2 * Math.atan(slope * 370 / 520)}rad`)
+  book.style.setProperty('--shade', shade)
+}
+
+export default function Notebook({ mobile, top, scale, pinTop, turnTravel }) {
   const ref = useRef(null)
   const origin = useRef(top)
-  useEffect(() => {
-    // Use the resting position, independent of the entrance and drag transforms.
-    origin.current = top
+  origin.current = top
+  const requestUpdate = useRef(null)
+
+  useLayoutEffect(() => {
+    requestUpdate.current?.()
+  }, [top])
+
+  useLayoutEffect(() => {
     const book = ref.current
-    const prop = book.closest('[data-prop-id]')
     const stage = book.closest('.overhead-upper-stage')
     const pages = [...book.querySelectorAll('.note-page')]
     const mode = new URLSearchParams(location.search).get('ink') || 'write'
@@ -27,9 +41,12 @@ export default function Notebook({ mobile, top, scale }) {
     const waiting = new Set(pages)
     const controller = new AbortController()
     const { signal } = controller
+    let animateInk = !motion.matches && mode !== 'static'
     let writers
-    const finish = () => {
-      controller.abort()
+    let previousTurn
+    let frame = 0
+    const showText = () => {
+      animateInk = false
       book.querySelectorAll('p').forEach(p => {
         p.style.clipPath = ''
         p.getAnimations().forEach(animation => animation.cancel())
@@ -37,11 +54,18 @@ export default function Notebook({ mobile, top, scale }) {
     }
 
     function update() {
-      const turn = Number(prop.style.getPropertyValue('--turn'))
-      pages[0].inert = mobile && turn >= .5
-      pages[1].inert = mobile && turn < .5
-      if (signal.aborted || motion.matches || mode === 'static') return
+      frame = 0
       const restingTop = stage.getBoundingClientRect().top + origin.current
+      const offset = mobile ? Math.max(0, Math.min(turnTravel, (pinTop - restingTop) / scale)) : 0
+      const phase = Math.max(0, Math.min(1, (offset - 135) / 360))
+      const turn = motion.matches ? Math.round(phase) : phase * phase * (3 - 2 * phase)
+      if (turn !== previousTurn) {
+        setFold(book, turn)
+        pages[0].inert = mobile && turn >= .5
+        pages[1].inert = mobile && turn < .5
+        previousTurn = turn
+      }
+      if (!animateInk) return
       if (mode === 'fade') {
         if (restingTop > innerHeight * .69) return
         pages.forEach((page, i) => {
@@ -55,36 +79,43 @@ export default function Notebook({ mobile, top, scale }) {
       if (mobile) {
         // Finish before the fold. Start the next page as it comes into view,
         // leaving some pinned travel for reading the completed page.
-        const travel = parseFloat(prop.style.getPropertyValue('--travel')) / scale || 0
-        writers[0](Math.max(progress, travel / 95))
-        writers[1]((travel - 275) / 290)
+        writers[0](Math.max(progress, offset / 95))
+        writers[1]((offset - 275) / 290)
       } else {
         writers[0](progress * 2)
         writers[1](progress * 2 - 1)
       }
     }
 
-    if (!motion.matches && mode !== 'static') {
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    requestUpdate.current = scheduleUpdate
+    if (animateInk) {
       book.querySelectorAll('p').forEach(p => { p.style.clipPath = 'inset(100%)' })
-      book.addEventListener('focusin', finish, { signal })
-      motion.addEventListener('change', finish, { signal })
+      book.addEventListener('focusin', showText, { signal, once: true })
       if (mode !== 'fade') {
         document.fonts.load('30px "Lucas Hand"').then(() => {
-          if (signal.aborted) return
+          if (signal.aborted || !animateInk) return
           writers = pages.map(pageWriter)
-          update()
-        }).catch(finish)
+          scheduleUpdate()
+        }).catch(showText)
       }
     }
-    book.addEventListener('turn', update)
-    if (!mobile) window.addEventListener('scroll', update, { passive: true })
+    motion.addEventListener('change', () => {
+      showText()
+      scheduleUpdate()
+    }, { signal })
+    window.addEventListener('scroll', scheduleUpdate, { passive: true, signal })
     update()
     return () => {
-      finish()
-      book.removeEventListener('turn', update)
-      window.removeEventListener('scroll', update)
+      controller.abort()
+      cancelAnimationFrame(frame)
+      requestUpdate.current = null
+      showText()
     }
-  }, [mobile, scale])
+  }, [mobile, scale, pinTop, turnTravel])
 
   return (
     <div ref={ref} className={`notebook-notes${mobile ? ' notebook-notes--single' : ''}`}>

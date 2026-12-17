@@ -116,10 +116,13 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: center / contain no-repeat url('/desk/overhead/vinyl-dreamer-clean.webp');
   transform-origin: 50% 50%;
   animation: spVinylSpin 10s linear infinite paused;
   pointer-events: none;
+}
+
+[data-art-ready] .sp-wax {
+  background: center / contain no-repeat url('/desk/overhead/vinyl-dreamer-clean.webp');
 }
 
 .sp-record:is(:hover, :focus-visible, .sp-prop--active) .sp-wax {
