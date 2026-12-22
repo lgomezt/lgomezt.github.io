@@ -18,6 +18,7 @@ export default function About({ showCanyon = false }) {
     const root = rootRef.current
     const land = landRef.current
     const canyon = canyonRef.current
+    const bio = root?.querySelector('.about-bio')
     if (!root || !land) return undefined
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -53,8 +54,10 @@ export default function About({ showCanyon = false }) {
         setOverCanyon(river > .45)
 
         const canyonTravel = Math.max(1, canyon.offsetHeight - window.innerHeight)
-        const flow = isReduced ? 0 : Math.max(0, Math.min(1, -top / canyonTravel))
+        const flow = Math.max(0, Math.min(1, -top / canyonTravel))
         root.style.setProperty('--about-flow', flow.toFixed(4))
+        root.style.setProperty('--peace', 1 - fade(flow, .36, .49))
+        root.style.setProperty('--backpacking', fade(flow, .49, .62))
       }
 
       // Chapter 1 (Páramo opening) scroll progress: 0 -> 1
@@ -65,7 +68,9 @@ export default function About({ showCanyon = false }) {
         : Math.max(0, Math.min(1, -landRect.top / landTravel))
 
       root.style.setProperty('--about-progress', progress.toFixed(4))
-      root.toggleAttribute('data-bio-visible', progress >= 0.43 && introOut < 0.5)
+      const bioVisible = progress >= 0.43 && introOut < 0.5
+      root.toggleAttribute('data-bio-visible', bioVisible)
+      bio.inert = introOut >= .5
 
       if (!isReduced && !coarseQuery.matches) {
         currentPx += (targetPx - currentPx) * 0.12
@@ -200,7 +205,7 @@ export default function About({ showCanyon = false }) {
         </div>
       </section>
 
-      {/* Chapter 2: Full-bleed El Titanic rock of Güejar Canyon (stops here) */}
+      {/* Two passages share the same view of Güejar Canyon. */}
       {showCanyon && <section ref={canyonRef} className="about-canyon" aria-label="Mochileros x Colombia">
         <div className="about-river">
           <img
@@ -219,22 +224,17 @@ export default function About({ showCanyon = false }) {
           </div>
 
           <div className="about-canyon-story">
-            <h2>
-              Mochileros
-              <br />x Colombia
-            </h2>
-            <p>
-              In 2018, a trip to Quibdó brought a group of friends and me together. We started
-              Mochileros x Colombia to help communities welcome travelers on their own terms.
+            <div className="about-peace">
+              <h2>Mochileros<br />x Colombia</h2>
+              <p>
+                In 2016, after more than 50 years of armed conflict, the Colombian government
+                and the FARC-EP guerrillas signed a peace agreement.
+              </p>
+            </div>
+            <p className="about-backpacking">
+              A group of friends and I decided to go backpacking through parts of our own
+              country that the war had kept us from visiting.
             </p>
-            <a
-              href="https://mochileros.co"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="about-canyon-link"
-            >
-              Visit Mochileros ↗
-            </a>
           </div>
         </div>
       </section>}

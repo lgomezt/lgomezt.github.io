@@ -1,0 +1,180 @@
+@font-face{font-family:SerifTitle;src:url(InstrumentSerif-Regular.ttf)}
+@font-face{font-family:Instrument;src:url(InstrumentSans.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#101c20;color:#fffae9;font:16px Instrument,sans-serif}
+main{height:1600vh}
+#stage,section{position:fixed;inset:0;overflow:hidden;isolation:isolate}
+section{position:absolute;visibility:hidden;background:#11211d}
+section:first-child{visibility:visible}
+section:first-child p{opacity:0}
+/* The canyon dissolves between the mountains and the two intact cutouts. */
+html:not(.embedded) section:first-child{isolation:auto;background:#dbc3ab url(media/paramo.webp) center / cover}
+.layer.foreground{z-index:1}
+.embedded section:first-child{display:none}
+.layer{position:absolute;pointer-events:none;transform-origin:center;line-height:0}
+.layer>*{display:block;width:100%;height:100%;object-fit:cover}
+.layer.cut>img{mask-size:100% 100%;mask-mode:luminance;object-fit:fill}
+/* The paper extends outside the exposure, so a wider border never cuts
+   into a photograph. Shadow and wear belong to the stock alone. */
+.print{container-type:size;isolation:isolate}
+.layer:not(.ready),.curtain:not(.ready){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .print.arriving{animation:develop .22s ease-out}
+}
+@keyframes develop{from{opacity:0}}
+.print::before,.curtain::before{
+  content:"";position:absolute;z-index:-1;
+  --rim:clamp(5px,3.3cqmin,17px);
+  inset:calc(-1 * var(--rim)) calc(-1 * var(--rim)) calc(-3.7 * var(--rim));
+  background:
+    radial-gradient(ellipse 16% 9% at 98% 99%,#98744123,transparent),
+    radial-gradient(ellipse 8% 23% at 0 4%,#a57f4c15,transparent),
+    linear-gradient(128deg,#fffefadb,#f8f6eed4 67%,#fffefad1),
+    url(media/paper-stock.webp) center / cover #ede2ce;
+  box-shadow:inset 1px 1px 1px #fffdf3b8,inset -1px -1px 1px #8e704236,
+    0 1px 1px #4933208c,0 .3vmin .52vmin #1d110c50,.22vmin 1.1vmin 1.8vmin #25140b42
+}
+.print:nth-child(odd)::before{background-position:right bottom}
+.print::after{
+  content:"";position:absolute;inset:0;
+  box-shadow:inset 0 0 0 1px #492a111f,inset 0 1px 3px #28100226
+}
+.layer.detail{filter:drop-shadow(0 .3vmin .23vmin #29130775) drop-shadow(0 1vmin .9vmin #1e110947)}
+h1,h2,p{margin:0}
+h1,h2{font-family:SerifTitle,serif;font-weight:400;line-height:.92;letter-spacing:-.04em}
+h1,section:first-child p{position:absolute;text-align:center;color:#11271e;top:9%;width:100%;z-index:3;font-size:min(12vw,20vh)}
+section:first-child p{width:min(70%,850px);left:50%;top:14%;font:normal min(5.5vw,9vh)/1.05 SerifTitle,serif;letter-spacing:-.025em}
+.title{position:absolute;left:6%;top:50%;transform:translateY(-50%);z-index:4}
+h2{font-size:min(10vw,15vh)}i{font-style:normal;font-size:.7em}
+.title p{font-size:clamp(15px,1.25vw,23px);width:min(35vw,40ch);line-height:1.45;margin-top:1.7em;text-wrap:pretty}
+section:nth-child(2):after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,22,17,.88),transparent 68%);opacity:var(--shade);z-index:3}
+section:last-of-type{background:#030811}
+@media(max-aspect-ratio:4/5){
+h1{font-size:17vw;top:13%}section:first-child p{font-size:9.5vw;width:87%;top:10%}
+.title{left:7%;top:auto;bottom:8%;transform:none}h2{font-size:17vw}.title p{width:86vw;max-width:42ch;font-size:16px}
+section:nth-child(2):after{background:linear-gradient(0deg,#03160ff5,rgba(2,20,14,.65) 40%,transparent 78%)}}
+@media(prefers-reduced-motion:reduce){main{height:1100vh}}
+section:first-child p:before{content:"";position:absolute;inset:-45% -12%;background:radial-gradient(ellipse closest-side,#fff1d5f5 0%,#ffedd2cc 57%,transparent 100%);z-index:-1}
+section:last-of-type .layer:first-child{mask-image:linear-gradient(black 5%,transparent 72%)}
+section:last-of-type .layer:last-child{mask-image:linear-gradient(90deg,transparent,black 16% 84%,transparent);width:66.15vh!important;left:calc(50% - 33.075vh)!important}
+@media(max-aspect-ratio:4/5){section:last-of-type .layer:last-child{width:100%!important;left:0!important;mask-image:linear-gradient(transparent 5%,black 30% 90%,transparent)}}
+.curtain{position:absolute;top:-14%;left:-20vw;width:40vw;height:128%;z-index:10;container-type:size;pointer-events:none}
+section:last-of-type .layer:first-child{mask-image:linear-gradient(black 10%,transparent 78%)}
+section:last-of-type .layer:last-child{mask-image:radial-gradient(ellipse 50% 94% at 50% 68%,black 38%,transparent 100%)}
+@media(max-aspect-ratio:4/5){section:last-of-type .layer:last-child{mask-image:linear-gradient(transparent,black 24% 88%,transparent)}}
+.curtain img{width:100%;height:100%;object-fit:cover}
+@media(max-aspect-ratio:4/5){section:last-of-type .layer:last-child img{object-fit:cover!important;object-position:center 72%}}
+.original-whale{width:88vh!important;height:110vh!important;left:calc(50% - 33vh)!important;top:-10vh!important}
+.embedded body{background:transparent;overflow:hidden}
+.embedded main{height:100%}
+
+/* The ink belongs to the print, including its paper margin, tilt and parallax. */
+@font-face{font-family:LucasPen;src:url('/fonts/LucasHand-Pen.woff2') format('woff2');font-display:swap}
+.print.annotated::before,.ink{--margin:clamp(36px,12cqw,8.2vh)}
+.print.annotated::before{bottom:calc(-1 * var(--margin))}
+.ink{
+  position:absolute;top:100%;left:0;width:100%;height:var(--margin);
+  display:flex;align-items:center;justify-content:center;
+  font:normal min(9.3cqw,5.6vh)/1.04 LucasPen,cursive;
+  color:#251e17;mix-blend-mode:multiply;letter-spacing:-.014em;
+  font-feature-settings:'calt';white-space:nowrap;transform:rotate(-1deg)
+}
+.ink a{
+  display:inline-flex;gap:.33em;align-items:center;justify-content:center;
+  padding-inline:3%;min-height:40px;color:inherit;text-decoration:none;
+  pointer-events:auto;touch-action:manipulation
+}
+.ink a span{
+  text-decoration:underline solid #b75814 .044em;text-underline-offset:.105em;
+  background:linear-gradient(179deg,transparent 5%,#ffa23885 10%,#ffac4080 88%,transparent 94%) left 84% / 100% 43% no-repeat;
+  transition:background-size .16s
+}
+.ink a:is(:hover,:focus-visible) span{background-size:100% 88%}
+.ink a:focus-visible{outline:2px solid #87410c;outline-offset:1px}
+.ink svg{width:.54em;height:.54em;fill:none;stroke:currentColor;stroke-width:1.7}
+.beadwork .annotated{z-index:1}
+.hatchling .ink{font-size:min(12cqw,5.4vh);padding-left:9%}
+/* Paper tucked into the existing photographs. The shadow stays outside the torn edge. */
+.memory{
+  position:absolute;z-index:3;line-height:1.35;
+  font-size:clamp(15.5px,min(1.45vw,2.48vh),28px);
+  --lift:0;--drift:0;--angle:0deg;
+  transform:translate3d(0,calc(var(--lift)*13vh - var(--drift)*6vh),0)
+    rotate(calc(var(--angle) + var(--lift)*5deg - var(--drift)*1.3deg));
+  pointer-events:none
+}
+.memory h3{
+  margin:0 0 .32em;
+  font:400 clamp(28px,min(3vw,5.2vh),60px)/1.03 SerifTitle,serif;
+  letter-spacing:-.02em
+}
+.memory p{text-wrap:pretty}
+.memory p+p{margin-top:.59em}
+.scrap{
+  --stock:#f9f3e4;--angle:2.5deg;
+  padding:clamp(18px,1.8vw,40px) clamp(21px,2.15vw,56px);
+  isolation:isolate;color:#2b271e;
+  filter:drop-shadow(0 2px 2px #22160c42) drop-shadow(.18vw .63vw .8vw #25180660)
+}
+.scrap::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(125deg,#fffff62b,transparent 44%,#50371c0c 97%),
+    linear-gradient(var(--stock),var(--stock)),url(media/paper-stock.webp) center/cover;
+  background-blend-mode:normal,hard-light,normal;
+  clip-path:polygon(.65% .8%,14% 1%,21% .4%,33% .9%,37% .6%,42% .84%,46% .37%,56% .15%,61% .64%,68% .42%,77% .76%,84% .33%,87% .65%,99.8% .42%,99.3% 24%,99.85% 37%,99.33% 54%,99.56% 76%,99% 90%,99.6% 99%,95% 98.73%,88% 99.65%,81% 99.42%,77% 99.86%,70% 99.4%,66% 99.9%,59% 99.8%,46% 99%,43% 99.43%,28% 99.2%,25% 99.66%,19% 99.31%,8% 99.67%,1% 99%,.6% 87%,.92% 71%,.16% 67%,.6% 63%,.28% 59%,1% 45%,.15% 38%,.64% 35%,.18% 30%,.4% 8%)
+}
+.scrap::after{
+  content:"";position:absolute;top:0;left:53%;width:33%;height:1.28em;
+  background:linear-gradient(#e8ce90a3,#f6e5b8a8),url(media/paper-stock.webp) center/cover;
+  opacity:.76;transform:translate(-50%,-45%) rotate(-5deg);
+  clip-path:polygon(0 0,100% 4%,99% 19%,100% 35%,99% 46%,100% 60%,99% 74%,100% 100%,0 94%,1% 78%,0 60%,1% 47%,0 35%,1% 23%);
+  box-shadow:inset 0 1px 2px #fff9cc5e,inset 0 -1px 1px #584c1d26
+}
+.beadwork .memory{bottom:5%;right:4.5%;width:36%}
+.mural .memory{top:6%;left:28%;width:35.5%;--angle:-3deg;--stock:#fff6d7}
+.mural .memory::after{left:82%;transform:translate(-50%,-36%) rotate(7deg)}
+.dancing .memory{left:23%;bottom:10.5%;width:28%;--angle:3deg;--stock:#fff9eb}
+.dancing .memory::after{left:20%;transform:translate(-53%,-25%) rotate(-9deg)}
+.hatchling .memory{
+  color:#122f32;top:12%;left:5%;width:35%;text-shadow:0 1px 4px #edf2f2a1
+}
+.hatchling .memory::before{
+  content:'';position:absolute;inset:-16vh -14vw -18vh -17vw;z-index:-1;
+  background:radial-gradient(ellipse closest-side,#f7f8f2d6,#eff3f0ab 59%,transparent)
+}
+@media(max-aspect-ratio:4/5){
+  .print.annotated::before,.ink{--margin:clamp(31px,14cqw,6vh)}
+  .ink{font-size:min(10.1cqw,4.2vh)}
+  .beadwork .ink{font-size:min(11.7cqw,4.4vh)}
+  .hatchling .ink{font-size:min(14cqw,4vh);padding-left:0}
+  .memory{font-size:clamp(15px,min(4.24vw,2.32vh),23px);line-height:1.32}
+  .memory h3{font-size:min(8.35vw,4.69vh)}
+  .scrap{padding:1.23em 1.32em 1.18em}
+  .beadwork .memory{width:88%;right:5.5%;bottom:8.7%}
+  .mural .memory{width:88%;left:6%;top:auto;bottom:8.4%;--angle:-2deg}
+  .dancing .memory{left:9%;width:84%;bottom:9%}
+  .hatchling .memory{top:auto;left:auto;right:4%;bottom:13%;width:48%;font-size:clamp(14px,4vw,21px)}
+  .hatchling .memory::before{inset:-12vh -32vw -16vh -10vw}
+}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:5/4){
+  .beadwork .memory{width:42%;right:3.2%}
+  .mural .memory{width:40%;left:27%}
+  .dancing .memory{width:34%;left:21%}
+  .hatchling .memory{width:43%}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .memory{font-size:clamp(12px,3.65vh,15px);line-height:1.2}
+  .memory h3{font-size:6vh}
+  .scrap{padding:1.02em 1.32em}
+  .beadwork .memory{width:40%;right:3.5%;bottom:5%}
+  .mural .memory{width:39%;left:26.5%;top:5%}
+  .dancing .memory{width:29%;bottom:9%}
+  .hatchling .memory{width:40%;top:14%}
+}
+@media(max-height:705px) and (orientation:portrait){
+  .memory{line-height:1.24}
+  .memory p+p{margin-top:.4em}
+  .scrap{padding:.98em 1.12em}
+  .beadwork .memory,.mural .memory,.dancing .memory{bottom:8.3%}
+  .hatchling .memory{bottom:9.4%}
+}

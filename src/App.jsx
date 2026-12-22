@@ -4,9 +4,7 @@ import {
   useLocation, useNavigationType, useSearchParams,
 } from 'react-router-dom'
 import Home from './pages/Home'
-// Mochileros is paused. Swap the About import back to restore the full journey.
-// import About from './pages/AboutJourney'
-import About from './pages/About'
+import About from './pages/AboutJourney'
 import Research from './pages/Research'
 import ResearchPaper from './pages/ResearchPaper'
 import ProjectDetail from './pages/ProjectDetail'
@@ -20,6 +18,13 @@ function ScrollManager() {
   useLayoutEffect(() => {
     const from = previous.current
     previous.current = pathname
+    // About and Mochileros share one scroll position. A change of chapter
+    // replaces the URL, while a direct visit starts at the requested scene.
+    if (action === 'REPLACE' && [from, pathname].every(path => /^\/(about|mxc)\/?$/.test(path))) return
+    if (/^\/mxc\/?$/.test(pathname)) {
+      document.querySelector('.about-canyon')?.scrollIntoView({ behavior: 'instant', block: 'start' })
+      return
+    }
     const onDesk = pathname === '/' && from === '/'
     const smooth = onDesk && action === 'PUSH' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const behavior = smooth ? 'smooth' : 'instant'
@@ -53,6 +58,7 @@ function AppLayout() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/mxc" element={<About />} />
         <Route path="/about-copy-preview" element={<About />} />
         <Route path="/research" element={<Research />} />
         <Route path="/research/teaching-the-agent" element={<Navigate to="/research" replace />} />

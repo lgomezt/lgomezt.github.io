@@ -272,11 +272,11 @@
 }
 
 /* ==========================================================================
-   Chapter 2: Full-Bleed El Titanic Rock of Güejar Canyon (Final Section)
+   Chapter 2: Full-Bleed El Titanic Rock of Güejar Canyon
    ========================================================================== */
 .about-canyon {
   position: relative;
-  height: 168svh;
+  height: 246svh;
 }
 
 .about-river {
@@ -349,6 +349,8 @@
 }
 
 .about-canyon-story {
+  display: grid;
+  align-items: center;
   opacity: calc(var(--caption-in) * var(--caption-hold, 1));
   position: relative;
   z-index: 3;
@@ -377,24 +379,19 @@
   color: #f6edd6;
 }
 
-.about-canyon-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: clamp(14px, 2.2svh, 24px);
-  font-size: clamp(16px, 1.2vw, 18px);
-  font-weight: 500;
-  color: #fff5dd;
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-color: rgba(255, 245, 221, 0.55);
-  transition: opacity 180ms ease, text-decoration-color 180ms ease;
+.about-peace {
+  grid-area: 1 / 1;
+  opacity: var(--peace, 1);
 }
 
-.about-canyon-link:hover {
-  color: #fff5dd;
-  opacity: 0.84;
-  text-decoration-color: #fff5dd;
+.about-canyon-story .about-backpacking {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 22ch;
+  font: 400 clamp(29px, min(3.4vw, 5.6svh), 64px)/1.1 'Instrument Serif Local', Georgia, serif;
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+  opacity: var(--backpacking, 0);
 }
 
 /* ==========================================================================
@@ -473,7 +470,8 @@
 
   .about-canyon-story {
     width: 100%;
-    padding: 24px 24px 10svh;
+    padding: 24px 24px max(80px, 12svh);
+    align-items: end;
     transform: none;
   }
 
@@ -529,8 +527,7 @@
    Reduced Motion
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .about-land,
-  .about-canyon {
+  .about-land {
     height: 100svh;
   }
 
@@ -580,4 +577,26 @@
     background: radial-gradient(ellipse 140% 39% at 50% 42%,
       rgba(17, 29, 24, 0.75), rgba(17, 29, 24, 0.57) 40%, transparent 90%);
   }
+}
+
+
+/* Leave a reading pause between the contact links and the river. */
+.about-journey .about-land { height: 194svh; }
+@media (prefers-reduced-motion: reduce) {
+  .about-journey .about-land { height: 148svh; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .about-canyon-story { width: 62%; padding: 8svh 6vw 3svh; }
+  .about-canyon-story h2 { font-size: 12svh; }
+  .about-canyon-story p { font-size: 15px; margin-top: 12px; }
+  .about-canyon-story .about-backpacking { font-size: 7svh; }
+}
+
+@media (max-height: 550px) and (orientation: landscape) {
+  .about-journey .about-bio { width: 49%; font-size: clamp(13px, 3.7svh, 16px); line-height: 1.32; }
+  .about-journey .about-flora { right: -14%; }
+}
+@media (max-width: 350px) and (max-height: 610px) and (orientation: portrait) {
+  .about-journey .about-bio { top: 10svh; line-height: 1.36; }
+  .about-journey .about-portrait { bottom: -8svh; }
 }
