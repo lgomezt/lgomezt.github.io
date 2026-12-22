@@ -22,8 +22,12 @@ function ScrollManager() {
     // replaces the URL, while a direct visit starts at the requested scene.
     if (action === 'REPLACE' && [from, pathname].every(path => /^\/(about|mxc)\/?$/.test(path))) return
     if (/^\/mxc\/?$/.test(pathname)) {
-      document.querySelector('.about-canyon')?.scrollIntoView({ behavior: 'instant', block: 'start' })
-      return
+      // WebKit can still be sizing the mobile viewport during React's commit.
+      const frame = requestAnimationFrame(() => {
+        const canyon = document.querySelector('.about-canyon')
+        if (canyon) window.scrollTo({ top: canyon.getBoundingClientRect().top + window.scrollY, behavior: 'instant' })
+      })
+      return () => cancelAnimationFrame(frame)
     }
     const onDesk = pathname === '/' && from === '/'
     const smooth = onDesk && action === 'PUSH' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches

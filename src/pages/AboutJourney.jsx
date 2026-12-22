@@ -41,6 +41,7 @@ export default function AboutJourney() {
   const { pathname, search, hash } = useLocation()
   const navigate = useNavigate()
   const path = pathname.replace(/\/$/, '')
+  const [startAtCanyon] = useState(path === '/mxc')
   const chapter = time === null ? null : time >= .5 ? '/mxc' : '/about'
 
   useEffect(() => {
@@ -60,6 +61,7 @@ export default function AboutJourney() {
     const lead = intro.current
     const track = passage.current
     const canyon = lead.querySelector('.about-canyon')
+    const canyonImages = [...canyon.querySelectorAll('img')]
     const story = lead.querySelector('.about-canyon-story')
     const scenery = lead.querySelectorAll('.about-water, .about-rock')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -68,8 +70,14 @@ export default function AboutJourney() {
 
     const paint = () => {
       raf = 0
+      if (!timeline.current.length) return
       const t = interpolate(timeline.current, window.scrollY, 1, 0)
       setTime(t)
+      // Give the opening photographs the connection first. A fast scroll
+      // into the next scene starts the album even on a slow connection.
+      if (!frame.hasAttribute('src') && t >= 0 && (t > 1.05 || canyonImages.every(img => img.complete))) {
+        frame.src = '/passage/index.html?embedded'
+      }
       const filmTime = interpolate(photos, t, 0, 1)
       const progress = clamp((filmTime - start) / (10.85 - start))
       frame.style.visibility = passageReady && progress > 0 ? 'visible' : 'hidden'
@@ -107,6 +115,7 @@ export default function AboutJourney() {
       y = (event.clientY / innerHeight - .5) * .8
       request()
     }
+    for (const img of canyonImages) img.addEventListener('load', request)
     const observer = new ResizeObserver(measure)
     observer.observe(lead)
     observer.observe(track)
@@ -115,9 +124,13 @@ export default function AboutJourney() {
     window.addEventListener('scroll', request, { passive: true })
     window.addEventListener('pointermove', pointer)
     reduced.addEventListener('change', measure)
-    measure()
+    // Measure after the entry scroll and viewport sizing, before computing
+    // which chapter owns the address bar.
+    const initialMeasure = requestAnimationFrame(measure)
     return () => {
       observer.disconnect()
+      cancelAnimationFrame(initialMeasure)
+      for (const img of canyonImages) img.removeEventListener('load', request)
       cancelAnimationFrame(raf)
       window.removeEventListener('message', ready)
       window.removeEventListener('scroll', request)
@@ -130,8 +143,8 @@ export default function AboutJourney() {
   return (
     <div className="about-journey">
       <div ref={intro}>
-        <Introduction showCanyon />
-        <iframe ref={film} title="Mochileros x Colombia photo story" src="/passage/index.html?embedded"
+        <Introduction showCanyon startAtCanyon={startAtCanyon} />
+        <iframe ref={film} title="Mochileros x Colombia photo story"
           tabIndex={-1} className="journey-photos" />
       </div>
       <div ref={passage} className="journey-track" style={{ height: travel * 100 + 'svh' }} />

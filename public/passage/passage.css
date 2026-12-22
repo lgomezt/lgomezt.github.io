@@ -152,7 +152,10 @@ section:last-of-type .layer:last-child{mask-image:radial-gradient(ellipse 50% 94
   .scrap{padding:1.23em 1.32em 1.18em}
   .beadwork .memory{width:88%;right:5.5%;bottom:8.7%}
   .mural .memory{width:88%;left:6%;top:auto;bottom:8.4%;--angle:-2deg}
-  .dancing .memory{left:9%;width:84%;bottom:9%}
+  .dancing .memory{
+    left:6%;width:88%;bottom:9.5%;
+    transform:translateX(calc(var(--lift) * (100% + 14vw))) rotate(calc(-1.5deg + var(--lift) * 3deg))
+  }
   .hatchling .memory{top:auto;left:auto;right:4%;bottom:13%;width:48%;font-size:clamp(14px,4vw,21px)}
   .hatchling .memory::before{inset:-12vh -32vw -16vh -10vw}
 }
@@ -175,6 +178,7 @@ section:last-of-type .layer:last-child{mask-image:radial-gradient(ellipse 50% 94
   .memory{line-height:1.24}
   .memory p+p{margin-top:.4em}
   .scrap{padding:.98em 1.12em}
-  .beadwork .memory,.mural .memory,.dancing .memory{bottom:8.3%}
+  .beadwork .memory,.mural .memory{bottom:8.3%}
+  .dancing .memory{bottom:max(9.5%,56px)}
   .hatchling .memory{bottom:9.4%}
 }

@@ -1,3 +1,7 @@
+/* Route entry must snap before the first paint. The story arrows request
+   smooth scrolling explicitly. */
+html:has(.about-journey) { scroll-behavior: auto; }
+
 .about-story {
   --intro-out: 0;
   --river-in: 0;
@@ -281,6 +285,7 @@
 
 .about-river {
   opacity: var(--river-in);
+  background: #113b32;
   display: flex;
   align-items: center;
   will-change: opacity;

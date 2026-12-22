@@ -58,8 +58,8 @@ plate(1,'water',1.03,'43% 52%')
 frame(1,'titanic','',[76,37,69,103],[77,36,119,78],{fit:'fill',depth:1,dx:14,z:1,end:1.52,origin:'48% 55%'})
 // Forest at the waterline. Camera moves past the raft, inside a foliage aperture.
 plate(2,'gorge',1.05,'85% 50%')
-print(2,'falls',[73,39,28,67,6],[75,30,50,48,7],.09,{dx:-8})
-print(2,'raft.jpg',[81,69,19,47,11],[74,58,41,34,10],.23)
+print(2,'falls',[73,39,28,67,6],[70,61,46,31,-5],.09,{dx:-8,phoneBeat:[-.1,.04,.2,.29]})
+print(2,'raft.jpg',[81,69,19,47,11],[70,61,46,31,7],.23,{phoneBeat:[.29,.38,.72,.85]})
 const raftLayout=[[30,56,65,0],[26,58,146,0]]
 const raftMotion={dy:-7,dx:-2,depth:1.6,aspect:.75}
 cut(2,'paddle',...raftLayout,{...raftMotion,clip:'polygon(0 54%,38% 54%,39% 44%,45% 44%,49% 47%,51% 37%,51% 32%,52% 32%,56% 32%,56% 36%,55% 40%,55% 53%,100% 54%,100% 100%,0 100%)'})
@@ -68,9 +68,9 @@ for(const outline of ['0 81%,12% 76%,27% 70%,32% 69%,37% 66%,49% 65%,62% 70%,72%
 frame(2,art('canopy'),'', [50,50,100,100],null,{fit:'fill',depth:2,z:1.16,end:1.98})
 // An eye-level market. Real people and the original counter overlap the stall.
 plate(3,art('stall'),1.06)
-print(3,'shop',[74,42,30,74,7],[72,28,49,43,5],.02,{dx:-8})
-print(3,'game',[79,74,35,36,-8],[66,50,64,22,-8],.29,{dx:-10})
-const stall=[[27,49,78,0],[34,60,158,0]]
+print(3,'shop',[74,42,30,74,7],[74,48,40,31,5],.02,{dx:-8,phoneBeat:[-.12,.02,.2,.29]})
+print(3,'game',[79,74,35,36,-8],[67,42,54,17,-6],.29,{dx:-10,phoneBeat:[.29,.38,.7,.84]})
+const stall=[[27,49,78,0],[29,61,148,0]]
 cut(3,'market',...stall,{clip:'inset(0 23% 0 0)',dy:-2,aspect:.75})
 frame(3,'market','',...stall,{aspect:.75,clip:'polygon(0 58%,8% 59%,13% 61%,23% 59%,26% 60%,32% 61%,44% 65%,56% 76%,69% 90%,68% 94%,0 100%)',fit:'fill',depth:1.5,dy:-2})
 // Keep the margin clear as the necklaces settle around the two prints.
@@ -88,11 +88,11 @@ print(5,'friends.jpg',[76,66,42,40,-6],[70,42,53,18.5,-6],.23,{whole:true,dy:-6}
 // Set the vintage prints against the shoreline, with the two original
 // dance cutouts in front. The beach carries through to the hatchling.
 plate(6,'shore.jpg',1.1,'center 62%')
-print(6,'festival',[25,34,31,57,-7],[25,22,43,31,-6],.015,{position:'50% 60%',dy:-8})
-print(6,'boat',[47,27,16,42,4],[78,17,33,24,8],.05,{dy:-6})
-print(6,'red',[77,23,39,36,5],[66,28,58,19,6],.105,{whole:true,dy:-5})
+print(6,'festival',[25,34,31,57,-7],[28,24,40,28,-5],.015,{position:'50% 60%',dy:-8,phoneBeat:[-.2,-.05,.12,.22]})
+print(6,'boat',[47,27,16,42,4],[75,22,32,29,6],.05,{dy:-6,phoneBeat:[-.16,0,.12,.22]})
+print(6,'red',[77,23,39,36,5],[58,22,68,23,4],.105,{whole:true,dy:-5,phoneBeat:[.22,.32,.66,.8]})
 cut(6,'dress',[14,62,56,112],[21,63,107,73],{start:.08,dy:-6,depth:1.75,grounded:true})
-cut(6,'dance',[74,80,67,69,-3],[65,61,103,43,-3],{start:.19,dy:-7,depth:2,limitHeight:true})
+cut(6,'dance',[74,80,67,69,-3],[66,56,96,32,-3],{start:.19,dy:-7,depth:2,limitHeight:true})
 plate(7,'coast',1.08,'30% 50%')
 print(7,'almejal.png',[78,42,27,70,7],[30,25,44,32,-7],.025,{position:'50% 47%',dy:-6})
 print(7,'pack.jpg',[56,59,19,44,-9],[75,28,38,23,8],.15,{dy:-7})
@@ -193,7 +193,7 @@ function playableTime(target){
  focus=Math.min(stages.length-1,Math.floor(target+.36))
  warm(focus)
  warm(focus-1)
- warm(focus+1)
+ if(!embedded||target>1.95)warm(focus+1)
  if(!hasPlate(focus)){
   // The transparent embed leaves the real canyon visible on a cold jump.
   // On a later jump retain the last complete composition, even while paused.
@@ -221,10 +221,12 @@ function draw(value){
   if(note){
    // Let the people and photographs arrive before the writing. Reverse the
    // same movement when the visitor scrolls back up through the album.
-   const enter=still?1:ease((local-.015)/.26)
-   const leave=still?0:ease((local-.66)/.23)
-   note.style.opacity=enter*(1-leave)
-   note.style.setProperty('--lift',still?0:1-enter-leave)
+   const dancing=media.matches&&i===6
+   const enter=still?1:dancing?ease((local-.07)/.16):ease((local-.015)/.26)
+   const leave=still?0:dancing?ease((local-.65)/.14):ease((local-.66)/.23)
+   // Keep the paper opaque as it slides past the dancers, clear of the arrow.
+   note.style.opacity=dancing?1:enter*(1-leave)
+   note.style.setProperty('--lift',1-enter-leave)
    note.style.setProperty('--drift',still?0:p-.5)
   }
   const open=still?+(prev>.5):depthShots.has(i)?ease((local+.23)/.29):prev
@@ -233,6 +235,16 @@ function draw(value){
   else reveal(section,i,k)
   for(const l of layers[i]){
    const {node,opts:o,el}=l
+   // On phones, pass the prints through the same space one at a time.
+   // Keep their travel below the headlines and above the taped note.
+   if(media.matches&&o.phoneBeat){
+    const [start,arrived,leave,end]=o.phoneBeat
+    const enter=ease((local-start)/(arrived-start)), exit=ease((local-leave)/(end-leave))
+    const shift=still?0:1-enter-exit
+    node.style.opacity=enter*(1-exit)
+    node.style.transform='translate3d('+shift*16+'vw,'+shift*3+'vh,0) rotate('+(l.angle+shift*6)+'deg)'
+    continue
+   }
    const paper=node.classList.contains('print')
    const carry=!still&&overlapping.has(i)&&paper
    const r=still||o.start==null?1:carry?ease((local+.36-o.start)/.38):ease((p-o.start)/.24)

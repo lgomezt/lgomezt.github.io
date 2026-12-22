@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './About.css'
 
@@ -8,13 +8,13 @@ function fade(position, start, end) {
   return t * t * (3 - 2 * t)
 }
 
-export default function About({ showCanyon = false }) {
+export default function About({ showCanyon = false, startAtCanyon = false }) {
   const rootRef = useRef(null)
   const landRef = useRef(null)
   const canyonRef = useRef(null)
-  const [overCanyon, setOverCanyon] = useState(false)
+  const [overCanyon, setOverCanyon] = useState(startAtCanyon)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current
     const land = landRef.current
     const canyon = canyonRef.current
@@ -23,7 +23,8 @@ export default function About({ showCanyon = false }) {
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const coarseQuery = window.matchMedia('(pointer: coarse)')
-    let canyonReady = false
+    // A direct /mxc visit has no introduction to hold while the photos load.
+    let canyonReady = startAtCanyon
     let disposed = false
 
     let rafId = null
@@ -32,14 +33,14 @@ export default function About({ showCanyon = false }) {
     let currentPx = 0
     let currentPy = 0
 
-    const applyMotion = () => {
+    const applyMotion = (opening = false) => {
       rafId = null
       const isReduced = reducedQuery.matches
       let introOut = 0
 
       // Hold the last hero frame until the canyon can paint over it.
       if (canyon) {
-        const { top } = canyon.getBoundingClientRect()
+        const top = opening ? 0 : canyon.getBoundingClientRect().top
         if (!canyonReady && top < window.innerHeight) return
         const crossing = 1 - top / window.innerHeight
         const river = fade(crossing, .14, .5)
@@ -63,7 +64,7 @@ export default function About({ showCanyon = false }) {
       // Chapter 1 (Páramo opening) scroll progress: 0 -> 1
       const landRect = land.getBoundingClientRect()
       const landTravel = Math.max(1, land.offsetHeight - window.innerHeight)
-      const progress = isReduced
+      const progress = isReduced || opening
         ? 1
         : Math.max(0, Math.min(1, -landRect.top / landTravel))
 
@@ -79,7 +80,7 @@ export default function About({ showCanyon = false }) {
         root.style.setProperty('--about-py', currentPy.toFixed(4))
 
         if (Math.abs(targetPx - currentPx) > 0.002 || Math.abs(targetPy - currentPy) > 0.002) {
-          rafId = window.requestAnimationFrame(applyMotion)
+          schedule()
         }
       } else {
         root.style.setProperty('--about-px', '0')
@@ -89,7 +90,7 @@ export default function About({ showCanyon = false }) {
 
     const schedule = () => {
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(applyMotion)
+        rafId = window.requestAnimationFrame(() => applyMotion())
       }
     }
 
@@ -112,8 +113,7 @@ export default function About({ showCanyon = false }) {
     document.addEventListener('mouseleave', onPointerLeave)
     reducedQuery.addEventListener('change', schedule)
 
-    // Decode the real display elements. If the rock is unavailable the
-    // river can stand alone. Without water keep the páramo as the backdrop.
+    // When scrolling from About, keep the páramo during decoding.
     if (canyon) {
       const water = canyon.querySelector('.about-water')
       const rock = canyon.querySelector('.about-rock img')
@@ -124,7 +124,7 @@ export default function About({ showCanyon = false }) {
         schedule()
       })
     }
-    applyMotion()
+    applyMotion(startAtCanyon)
 
     return () => {
       disposed = true
@@ -135,7 +135,7 @@ export default function About({ showCanyon = false }) {
       document.removeEventListener('mouseleave', onPointerLeave)
       reducedQuery.removeEventListener('change', schedule)
     }
-  }, [showCanyon])
+  }, [showCanyon, startAtCanyon])
 
   return (
     <div ref={rootRef} className="about-story">
@@ -151,6 +151,7 @@ export default function About({ showCanyon = false }) {
         <div className="about-vista">
           <img
             className="about-hills"
+            fetchpriority={startAtCanyon ? 'low' : 'auto'}
             src="/about/paramo.webp"
             alt="Colombian páramo mountains and highland lagoon at sunrise"
             draggable={false}
@@ -162,6 +163,7 @@ export default function About({ showCanyon = false }) {
 
           <div className="about-portrait">
             <img
+              fetchpriority={startAtCanyon ? 'low' : 'auto'}
               src="/about/lucas-cutout.webp"
               alt="Lucas Gómez-Tobón looking up in the Colombian páramo"
               draggable={false}
@@ -197,6 +199,7 @@ export default function About({ showCanyon = false }) {
 
           <img
             className="about-flora"
+            fetchpriority={startAtCanyon ? 'low' : 'auto'}
             src="/about/flora.webp"
             alt=""
             aria-hidden="true"
@@ -210,6 +213,7 @@ export default function About({ showCanyon = false }) {
         <div className="about-river">
           <img
             className="about-water"
+            fetchpriority={startAtCanyon ? 'high' : 'auto'}
             src="/about/water.webp"
             alt="Emerald river inside Güejar Canyon"
             draggable={false}
@@ -217,6 +221,7 @@ export default function About({ showCanyon = false }) {
 
           <div className="about-rock" aria-hidden="true">
             <img
+              fetchpriority={startAtCanyon ? 'high' : 'auto'}
               src="/about/titanic.webp"
               alt="El Titanic rock formation in Güejar Canyon"
               draggable={false}

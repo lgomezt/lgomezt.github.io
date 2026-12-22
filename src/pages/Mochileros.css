@@ -334,10 +334,13 @@
   }
   .mxc h2 { font-size: min(15vw, 10svh); }
   .mxc-raft, .mxc-market {
-    background: radial-gradient(ellipse 88% 43% at 0 0, #02190eef 0%, #031b1099 66%, transparent 100%);
+    background: linear-gradient(180deg, #02190ee0, #031b10b8 16%, #031b1075 25%, transparent 39%);
   }
-  .mxc-raft p { max-width: 78vw; font-size: min(7.8vw, 4.45svh); }
-  .mxc-market p { max-width: 41vw; font-size: min(6.1vw, 3.45svh); text-wrap: pretty; }
+  .mxc-raft p, .mxc-market p {
+    max-width: 86vw;
+    font-size: min(7.35vw, 4.15svh);
+    line-height: 1.13;
+  }
   .mxc-waterfall {
     left: 0;
     width: 100%;

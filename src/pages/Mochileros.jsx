@@ -150,7 +150,7 @@ export default function Mochileros({ time, onAdvance }) {
       <div className="mxc-market" style={between(2.96, 3.11, 3.5, 3.69)}>
         <p>We knew these places from the news. <span>Mostly for the wrong reasons.</span></p>
       </div>
-      <TravelMap time={time} />
+      {time >= 1.64 && <TravelMap time={time} />}
       <div className="mxc-nuqui" style={between(10.96, 11.12, 11.29, 11.36)}>
         <h2>Nuquí</h2>
         <p>Local guides take travelers out to see humpback whales and show them why this stretch of the Pacific is worth protecting.</p>
@@ -161,7 +161,7 @@ export default function Mochileros({ time, onAdvance }) {
       <div className="mxc-medal" style={between(11.93, 12.13, 12.47, 12.73)}>
         <p>In 2022, the Colombian government awarded us a national medal for our work in community tourism.</p>
       </div>
-      <LastPrint time={time} />
+      {time >= 10 && <LastPrint time={time} />}
       <div className="mxc-camp" style={exposure(fade(time, 14.12, 14.49))}>
         <a href="https://mochileros.co" target="_blank" rel="noopener noreferrer">
           Visit Mochileros x Colombia ↗
