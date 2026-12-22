@@ -83,7 +83,7 @@ const Colombia = memo(function Colombia({ progress }) {
   )
 })
 
-function TravelMap({ time }) {
+const TravelMap = memo(function TravelMap({ time }) {
   const travel = 1 - fade(time, 3.58, 4.08) - fade(time, 6.72, 7.14)
   const atlas = Math.max(0, Math.min(1, (time - 4.83) / 1.18))
   return (
@@ -92,13 +92,13 @@ function TravelMap({ time }) {
       '--paper-travel': travel,
       '--unfold': fade(time, 4.55, 5.18),
     }}>
-      <img className="mxc-waterfall" src="/passage/media/waterfall.webp" alt="" decoding="async" />
+      <img className="mxc-waterfall" src="/passage/web/waterfall.webp" alt="" decoding="async" />
       <div className="mxc-sheet" aria-hidden="true" />
       <div className="mxc-print mxc-sunset">
-        <img src="/passage/media/sunset.webp" alt="Sunset by the river" decoding="async" />
+        <img src="/passage/web/sunset.webp" alt="Sunset by the river" decoding="async" />
       </div>
       <div className="mxc-print mxc-swimmers">
-        <img src="/passage/media/swimmers.webp" alt="Swimmers floating in the canyon" decoding="async" />
+        <img src="/passage/web/swimmers.webp" alt="Swimmers floating in the canyon" decoding="async" />
       </div>
       <div className="mxc-mission" style={exposure(1 - fade(time, 4.55, 4.85))}>
         <p>
@@ -109,9 +109,9 @@ function TravelMap({ time }) {
       <Colombia progress={atlas} />
     </div>
   )
-}
+})
 
-function LastPrint({ time }) {
+const LastPrint = memo(function LastPrint({ time }) {
   const enter = fade(time, 12.51, 13.21)
   const leave = fade(time, 13.59, 14.34)
   return (
@@ -119,11 +119,11 @@ function LastPrint({ time }) {
       ...exposure(fade(time, 12.51, 12.75) * (1 - fade(time, 14.14, 14.34))),
       '--drift': enter + leave - 1,
     }}>
-      <img src="/passage/media/visit.webp" alt="Two kids doing my hair by the painted wall" decoding="async" />
+      <img src="/passage/web/visit.webp" alt="Two kids doing my hair by the painted wall" decoding="async" />
       <figcaption>In good hands.</figcaption>
     </figure>
   )
-}
+})
 
 // The arrow goes to the next readable frame, even when visitors stop mid-dissolve.
 const stops = [
@@ -150,7 +150,7 @@ export default function Mochileros({ time, onAdvance }) {
       <div className="mxc-market" style={between(2.96, 3.11, 3.5, 3.69)}>
         <p>We knew these places from the news. <span>Mostly for the wrong reasons.</span></p>
       </div>
-      {time >= 1.64 && <TravelMap time={time} />}
+      {time >= 1.64 && <TravelMap time={Math.min(7.14, Math.max(3.58, time))} />}
       <div className="mxc-nuqui" style={between(10.96, 11.12, 11.29, 11.36)}>
         <h2>Nuquí</h2>
         <p>Local guides take travelers out to see humpback whales and show them why this stretch of the Pacific is worth protecting.</p>
@@ -161,7 +161,7 @@ export default function Mochileros({ time, onAdvance }) {
       <div className="mxc-medal" style={between(11.93, 12.13, 12.47, 12.73)}>
         <p>In 2022, the Colombian government awarded us a national medal for our work in community tourism.</p>
       </div>
-      {time >= 10 && <LastPrint time={time} />}
+      {time >= 10 && <LastPrint time={Math.min(14.34, Math.max(12.51, time))} />}
       <div className="mxc-camp" style={exposure(fade(time, 14.12, 14.49))}>
         <a href="https://mochileros.co" target="_blank" rel="noopener noreferrer">
           Visit Mochileros x Colombia ↗

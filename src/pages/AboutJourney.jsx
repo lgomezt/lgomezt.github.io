@@ -12,7 +12,7 @@ const end = 14.85
 // Change from the market to the worktable behind the map. Keep the canoe
 // on screen while the last print settles, then reveal the campfire.
 const photos = [
-  [start, start], [3.64, 3.64], [4.15, 3.64], [6.65, 4.07], [7.32, 4.32],
+  [start, start], [3.64, 3.64], [4.15, 3.64], [4.16, 4.07], [6.65, 4.07], [7.32, 4.32],
   [12.46, 9.46], [13.31, 9.54], [end, 10.85],
 ]
 // Spend a little more scroll distance on the annotated prints. The two
@@ -66,7 +66,8 @@ export default function AboutJourney() {
     const scenery = lead.querySelectorAll('.about-water, .about-rock')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let x = 0, y = 0, raf = 0
-    let passageReady = false
+    let passageReady = false, pointerMoved = false
+    let previousProgress, previousScale
 
     const paint = () => {
       raf = 0
@@ -80,17 +81,32 @@ export default function AboutJourney() {
       }
       const filmTime = interpolate(photos, t, 0, 1)
       const progress = clamp((filmTime - start) / (10.85 - start))
-      frame.style.visibility = passageReady && progress > 0 ? 'visible' : 'hidden'
-      // Only the ink on the Wounaan print is interactive inside the photo layer.
-      const onPrint = t >= 7 && t < 7.72
-      frame.style.pointerEvents = onPrint ? 'auto' : 'none'
-      frame.tabIndex = onPrint ? 0 : -1
-      for (const river of scenery) {
-        river.style.transformOrigin = '38% 54%'
-        river.style.scale = reduced.matches ? '1' : String(1 + clamp(progress * 22) ** 2 * 1.4)
+      const moved = progress !== previousProgress
+      if (moved) {
+        previousProgress = progress
+        frame.style.visibility = passageReady && progress > 0 ? 'visible' : 'hidden'
+        // Only the ink on the Wounaan print is interactive inside the photo layer.
+        const onPrint = t >= 7 && t < 7.72
+        if ((frame.tabIndex === 0) !== onPrint) {
+          frame.style.pointerEvents = onPrint ? 'auto' : 'none'
+          frame.tabIndex = onPrint ? 0 : -1
+        }
+      }
+      const scale = reduced.matches ? 1 : 1 + clamp(progress * 22) ** 2 * 1.4
+      if (scale !== previousScale) {
+        previousScale = scale
+        for (const river of scenery) {
+          river.style.transformOrigin = '38% 54%'
+          river.style.scale = String(scale)
+        }
       }
       story.style.setProperty('--caption-hold', clamp(1 - progress * 48))
-      if (passageReady) frame.contentWindow.postMessage({ type: 'journey', progress, x, y }, location.origin)
+      // While the opaque map is open the album holds the first worktable
+      // frame. Keep the following shot loading without redrawing behind it.
+      if (passageReady && (moved || pointerMoved)) {
+        pointerMoved = false
+        frame.contentWindow.postMessage({ type: 'journey', progress, x, y }, location.origin)
+      }
     }
 
     const request = () => { if (!raf) raf = requestAnimationFrame(paint) }
@@ -107,10 +123,12 @@ export default function AboutJourney() {
       if (event.origin !== location.origin || event.source !== frame.contentWindow ||
           event.data?.type !== 'journey-ready') return
       passageReady = true
+      previousProgress = undefined
       request()
     }
     const pointer = event => {
-      if (event.pointerType !== 'mouse' || reduced.matches) return
+      if (event.pointerType !== 'mouse' || reduced.matches || !previousProgress) return
+      pointerMoved = true
       x = (event.clientX / innerWidth - .5) * 1.1
       y = (event.clientY / innerHeight - .5) * .8
       request()

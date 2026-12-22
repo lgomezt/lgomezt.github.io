@@ -24,7 +24,6 @@ function frame(i,name,kind,wide,phone,opts={}){
  if(video){el.muted=true;el.loop=true;el.playsInline=true;el.preload='auto'}
  else {el.alt='';el.draggable=false}
  el.dataset.slot=name
- if(kind.includes('cut'))el.style.maskImage='url('+masks[name.split('.')[0]]+')'
  if(opts.clip)el.style.clipPath=opts.clip
  if(opts.position)el.style.objectPosition=opts.position
  if(opts.fit)el.style.objectFit=opts.fit
@@ -162,17 +161,22 @@ function prepare(i,layer){
  el.decoding='sync'
  el.fetchPriority=i===focus?'high':'low'
  el.onload=()=>{decoding.push({i,el,show});drain()}
+ const name=path.split('/').pop().split('.')[0]
+ if(node.classList.contains('cut'))el.style.maskImage='url("web/'+name+'-mask.png")'
+ // The small transparent details and portrait scene are already web sized.
+ let useWeb=i>=2&&!node.classList.contains('detail')&&name!=='shore'
  const artId=path.startsWith('art/')?path.slice(4,-5):null
  let fallback=!!artId
  el.onerror=()=>{
   if(layer.el!==el)return
+  if(useWeb){useWeb=false;el.src=path;return}
   if(fallback){fallback=false;originalLayer(el,artId);return}
   // A missing print or optional foreground is omitted, never empty paper.
   node.hidden=true
   schedule()
  }
- if(artId&&!availableArt.includes(artId))el.onerror()
- else el.src=path
+ if(artId&&!availableArt.includes(artId)){useWeb=false;el.onerror()}
+ else el.src=useWeb?'web/'+name+'.webp':path
 }
 function warm(i){
  if(!layers[i]?.length||started.has(i))return
@@ -213,9 +217,17 @@ function draw(value){
  stages.forEach((section,i)=>{
   const local=t-i, prev=i===0?1:ease((local+.36)/.42)
   const active=(!embedded||i>=2)&&local>=-.36&&(local<1.06||i===10)
-  section.style.visibility=active?'visible':'hidden'
-  section.inert=!active||prev<.5||local>=.85
-  if(!active){if(curtains[i])curtains[i].hidden=true;return}
+  if(!active){
+   if(section.style.visibility==='hidden')return
+   section.style.visibility='hidden'
+   section.inert=true
+   if(curtains[i])curtains[i].hidden=true
+   for(const layer of layers[i])if(layer.video)layer.el.pause()
+   return
+  }
+  section.style.visibility='visible'
+  const inert=prev<.5||local>=.85
+  if(section.inert!==inert)section.inert=inert
   const p=still?.51:clamp((local+.2)/1.18)
   const note=memories[i]
   if(note){
@@ -287,7 +299,7 @@ function draw(value){
    if(l.video){if(!still&&r>.03&&!document.hidden){if(el.paused)el.play().catch(()=>{})}else el.pause()}
   }
  })
- for(const movie of document.querySelectorAll('video'))if(movie.closest('section').style.visibility==='hidden')movie.pause()
+ if(embedded)return
  const q=still?+(t>.34):ease((t-.35)/.12)
  h.style.opacity=still?1-q:1-ease((t-.21)/.13);bio.style.opacity=q*(1-fade(.02,.25));bio.style.transform='translateX(-50%)'
  const shade=1-ease((t-1.26)/.36);title.style.opacity=shade*fade(.7,.95);stages[1].style.setProperty('--shade',shade)
@@ -312,23 +324,23 @@ function reveal(section,i,k){
   section.style.opacity=1-k/100
   return
  }
- section.style.maskImage='none'
- section.style.clipPath='none'
- if(edge)edge.hidden=true
- if(k<=0)return
- if(k>=100){section.style.clipPath='inset(100% 0 0)';return}
- if(edge?.classList.contains('ready')){
+ let mask='none',clip='none'
+ const passing=k>0&&k<100&&edge?.classList.contains('ready')
+ if(edge)edge.hidden=!passing
+ if(k>=100)clip='inset(100% 0 0)'
+ else if(passing){
   const x=1.56*k-28
-  edge.hidden=false
   edge.style.transform='translate3d('+x+'vw,0,0) rotate(4deg)'
-  section.style.clipPath='inset(0 0 0 '+x+'%)'
- }else if(i===2){
+  clip='inset(0 0 0 '+x+'%)'
+ }else if(k>0&&i===2){
   const radius=(100-k)*1.42-24
-  section.style.maskImage='radial-gradient(ellipse farthest-corner at 38% 54%,black '+radius+'%,transparent '+(radius+24)+'%)'
- }else{
+  mask='radial-gradient(ellipse farthest-corner at 38% 54%,black '+radius+'%,transparent '+(radius+24)+'%)'
+ }else if(k>0){
   const line=1.48*(100-k)-24
-  section.style.maskImage='linear-gradient('+(i===9?'to bottom':'to top')+',black '+line+'%,transparent '+(line+24)+'%)'
+  mask='linear-gradient('+(i===9?'to bottom':'to top')+',black '+line+'%,transparent '+(line+24)+'%)'
  }
+ section.style.maskImage=mask
+ section.style.clipPath=clip
 }
 function update(){
  raf=0;px+=(tx-px)*.14;py+=(ty-py)*.14

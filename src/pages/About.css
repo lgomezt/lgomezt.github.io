@@ -345,7 +345,7 @@ html:has(.about-journey) { scroll-behavior: auto; }
   content: '';
   position: absolute;
   inset: 0;
-  background: url('/about/titanic.webp') center / 100% 100% no-repeat;
+  background: url('/passage/web/titanic.webp') center / 100% 100% no-repeat;
   transform: translateY(75%) scaleY(-0.62);
   opacity: 0.27;
   filter: blur(5px);

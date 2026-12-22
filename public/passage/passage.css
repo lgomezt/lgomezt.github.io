@@ -1,5 +1,5 @@
-@font-face{font-family:SerifTitle;src:url(InstrumentSerif-Regular.ttf)}
-@font-face{font-family:Instrument;src:url(InstrumentSans.ttf)}
+@font-face{font-family:SerifTitle;src:url(/fonts/InstrumentSerif-Regular.ttf);font-display:swap}
+@font-face{font-family:Instrument;src:url(web/InstrumentSans.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 body{margin:0;background:#101c20;color:#fffae9;font:16px Instrument,sans-serif}
 main{height:1600vh}

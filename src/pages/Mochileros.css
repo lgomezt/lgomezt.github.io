@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Mochileros Sans';
-  src: url('/passage/InstrumentSans.ttf') format('truetype');
+  src: url('/passage/web/InstrumentSans.woff2') format('woff2');
   font-display: swap;
   font-weight: 400 700;
 }
