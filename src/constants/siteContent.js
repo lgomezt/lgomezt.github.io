@@ -314,18 +314,19 @@ export const SIDE_PROJECTS = [
     aliases: ['patch'],
     theme: 'parcheh',
     category: 'Unlock AI collaboration',
-    status: 'Work in progress',
     title: 'Parcheh',
     tagline: 'AI helps anyone build. Parcheh helps them build together.',
     description: 'AI helps anyone build. Parcheh helps them build together.',
+    heroNote: 'If Figma and GitHub had a kid.',
     links: [
       { label: 'Try Parcheh', url: 'https://parcheh.augi.ca/', external: true },
       { label: 'See Parcheh on GitHub', url: 'https://github.com/lgomezt/parcheh', external: true },
     ],
     evidenceType: 'video',
     evidenceParagraphs: [
-      'At [Futures Lab](https://uwfutureslab.ca/), I followed **more than 150 students** building with AI in teams. After **three weeks, 73% had stopped vibe coding**, often leaving one person to build while everyone else made suggestions.',
-      'I built Parcheh so everyone on the team could try their own ideas. Ask your AI to open a room and share the link. Your teammates can use their own coding agents, and everyone sees the changes live.',
+      'We started [Futures Lab](https://uwfutureslab.ca/) with Google because we wanted to see what would happen when people from any background could build with AI. We were excited about what that could change about how we learn and work. Across workshops with more than 150 students, we kept seeing the same pattern. **After three weeks, 73% had stopped vibe coding.** On many teams, one person kept building while the others made suggestions.',
+      'A student could ask AI to build something on their own. Joining a teammate’s project was harder. How do I get my AI to work on that project? Can I try a different direction and come back to the version everyone’s using? Students who knew GitHub had a way to do that. For many of the others, this was where they stopped building.',
+      'That’s why we built Parcheh to plug into the coding tools people already use. You stay in your own AI chat, and your agent can pick up what the team has already built. Whether you start from a blank page or an existing project, everyone sees changes live on the same canvas. You can try a different version while your teammates keep building.',
     ],
     evidenceVideo: {
       src: '/projects/parcheh-demo.mp4',
@@ -337,7 +338,7 @@ export const SIDE_PROJECTS = [
     evidenceImage: '/projects/parcheh-preview.png',
     evidenceAlt: 'A shared Parcheh canvas preview with pen, eraser, star, heart, and sparkle tools',
     evidenceCaption:
-      'Lucas and Edith vibe code together, each using their own coding agent to add features to the same drawing app.',
+      'In the demo, Lucas and Edith use their own coding agents to build the same drawing app.',
   },
 ]
 

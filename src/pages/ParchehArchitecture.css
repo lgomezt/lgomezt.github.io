@@ -1,0 +1,216 @@
+.pa-section {
+  --ink: #261b0f;
+  --paper: #fbf6eb;
+  --cata: #07656c;
+  --tales: #603ab0;
+  --line: color-mix(in oklab, var(--ink) 24%, var(--paper));
+  --soft: color-mix(in oklab, var(--ink) 72%, var(--paper));
+  --fill: #fffcf5;
+  --width: min(980px, 88vw);
+  width: var(--width);
+  margin: clamp(76px, 11vw, 136px) 0 0 calc(50% - var(--width) / 2);
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+}
+
+.pa-section .pd-paragraph { margin-bottom: clamp(24px, 3vw, 38px); }
+
+/* Drawing styles shared by both diagrams */
+.pa-section svg text { fill: var(--ink); font-size: 13.2px; }
+.pa-section svg .pa-soft { fill: var(--soft); font-size: 12px; }
+.pa-section svg .pa-strong { font-weight: 600; }
+.pa-section svg .pa-code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+.pa-section svg .pa-code.small { font-size: 11.5px; }
+.pa-node { fill: var(--fill); stroke: var(--line); stroke-width: 1.2; transition: stroke 250ms; }
+.pa-outline { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.pa-wire { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.pa-wire.dashed { stroke-dasharray: 3 5; }
+.pa-arrow { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.pa-mark { clip-path: inset(0 round 5px); }
+
+/* One plugin, any coding agent */
+.pa-plugin { display: block; width: 100%; height: auto; }
+.pa-plugin.narrow { display: none; }
+
+/* Steps, caption and map fit on one screen together */
+.pa-stage {
+  --done: 0;
+  --wait: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: max(560px, (100vh - 280px) * 1.698);
+  max-width: max(560px, (100svh - 280px) * 1.698);
+  margin-inline: auto;
+}
+.pa-stage .pd-section-heading { margin-bottom: 22px; }
+
+.pa-steps {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px 10px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.pa-steps li { display: contents; }
+.pa-steps button {
+  position: relative;
+  grid-row: 1;
+  min-height: 44px;
+  padding: 0 0 3px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-align: left;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--ink) 62%, var(--paper));
+  transition: color 200ms;
+}
+.pa-steps button:hover, .pa-steps .on button { color: var(--ink); }
+.pa-steps .on button { font-weight: 650; }
+
+/* The line fills while its scene plays */
+.pa-steps button::before, .pa-steps button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.pa-steps button::after { background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.pa-steps .past button::after { transform: none; }
+.pa-steps .on button::after { transform: scaleX(var(--done)); }
+
+.pa-steps p { grid-area: 2 / 1 / 3 / -1; min-height: 48px; padding-right: 230px; font-size: 16px; line-height: 1.5; text-wrap: pretty; opacity: 0; transition: opacity 250ms; }
+.pa-steps .on p { opacity: 1; }
+.pa-steps strong { font-weight: 600; }
+
+.pa-controls { grid-area: 2 / 1; place-self: end; display: flex; flex-direction: row-reverse; align-items: center; gap: 4px; margin-bottom: 24px; }
+.pa-controls button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 15px; font-weight: 500; }
+.pa-next { position: relative; overflow: hidden; background: var(--ink); color: var(--paper); }
+/* Fills once the scene is over, then moves on */
+.pa-next::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0.26; transform: scaleX(var(--wait)); transform-origin: left; }
+.pa-next:hover { background: #46362a; }
+.pa-next:disabled { opacity: 0.35; pointer-events: none; }
+.pa-pause:hover { background: var(--fill); }
+.pa-map [tabindex] { outline: none; }
+.pa-stage button:focus-visible, .pa-map [tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.pa-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pa-map text { user-select: none; }
+.pa-map [data-tip] { cursor: help; }
+
+.pa-pc.c { --me: var(--cata); }
+.pa-pc.t { --me: var(--tales); }
+.pa-pc .on > .pa-node { stroke: var(--me); stroke-width: 2; }
+.pa-avatar.c { fill: var(--cata); }
+.pa-avatar.t { fill: var(--tales); }
+.pa-section .pa-map .pa-initial { fill: #fff; font-weight: 700; font-size: 10px; }
+.pa-section .pa-map .pa-initial.large { font-size: 12px; }
+
+.pa-tool, .pa-link, .pa-change, .pa-message, .pa-app, .pa-cursor { opacity: 0; transition: opacity 350ms; }
+.pa-tool.on, .pa-link.on, .pa-change.on, .pa-cursor.on { opacity: 1; }
+.pa-tool rect { fill: var(--me); }
+.pa-section .pa-tool text, .pa-section .pa-message text { fill: #fff; }
+.pa-message rect { fill: var(--cata); }
+.pa-message[data-from='t'] rect { fill: var(--tales); }
+.pa-section .pa-message text { font-size: 11.6px; font-weight: 600; }
+
+.pa-socket path { fill: none; }
+.pa-hit { stroke: transparent; stroke-width: 34; }
+.pa-tube { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.pa-socket text { opacity: 0; transition: opacity 300ms; }
+.pa-socket.on text { opacity: 1; }
+.pa-socket.on .pa-tube { stroke: color-mix(in oklab, var(--ink) 14%, var(--paper)); stroke-width: 9; stroke-dasharray: none; }
+.pa-socket.on .pa-flow { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 2 7; animation: pa-flow 1.6s linear infinite; }
+@keyframes pa-flow { to { stroke-dashoffset: -18; } }
+
+.pa-server { opacity: 0.4; transition: opacity 350ms; }
+.pa-server.on { opacity: 1; }
+.pa-server-icon { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.pa-server-icon path { stroke-width: 2.4; stroke-linecap: round; }
+
+.pa-git circle { fill: var(--paper); stroke: var(--line); stroke-width: 1.5; transition: fill 300ms, stroke 300ms; }
+.pa-git circle.on { fill: var(--ink); stroke: var(--ink); }
+
+.pa-blank { fill: var(--fill); }
+.pa-canvas:not(.v0) .pa-app { opacity: 1; }
+.pa-section .pa-map .pa-app-title { font: 700 17px Georgia, serif; fill: #17413d; }
+.pa-section .pa-map .pa-trail { font-size: 11.4px; font-weight: 700; fill: #1f3d39; }
+.pa-section .pa-map .pa-distance { font-size: 9.6px; fill: #5b6d68; }
+.pa-section .pa-map .pa-saved text { font-size: 9.8px; font-weight: 700; fill: #a8402c; }
+.pa-saved { opacity: 0; transition: opacity 400ms; }
+.v3 .pa-saved { opacity: 1; }
+.pa-heart {
+  fill: none;
+  stroke: #c1503a;
+  stroke-width: 1.4;
+  opacity: 0;
+  transform: scale(0.3);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 300ms, transform 450ms cubic-bezier(0.2, 1.7, 0.4, 1);
+  transition-delay: calc(var(--i) * 90ms);
+}
+.v2 .pa-heart, .v3 .pa-heart { opacity: 1; transform: none; }
+
+.pa-cursor { transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1), opacity 400ms; }
+.pa-cursor.c > path, .pa-cursor.c > rect { fill: #006e78; }
+.pa-cursor.t > path, .pa-cursor.t > rect { fill: #6840c6; }
+.pa-section .pa-map .pa-cursor text { fill: #fff; font-size: 11px; font-weight: 600; }
+.pa-pulse { opacity: 0; }
+.pa-cursor.busy .pa-pulse { opacity: 1; animation: pa-pulse 1s ease-in-out infinite; }
+@keyframes pa-pulse { 50% { opacity: 0.25; } }
+
+.is-paused .pa-flow, .is-paused .pa-pulse { animation-play-state: paused !important; }
+
+.pa-tip {
+  position: fixed;
+  z-index: 20;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+.pa-tip.below { transform: translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  .pa-plugin.wide { display: none; }
+  .pa-plugin.narrow { display: block; max-width: 420px; margin-inline: auto; }
+  .pa-stage { max-width: 460px; }
+  .pa-stage .pd-section-heading { font-size: clamp(28px, 8vw, 34px); margin-bottom: 8px; }
+  .pa-steps { gap: 12px 6px; margin-bottom: 14px; }
+  .pa-steps button { min-height: 44px; font-size: 15px; }
+  .pa-steps p { min-height: 4.5em; padding: 0; font-size: 15px; }
+  .pa-controls { grid-area: 4 / 1; place-self: stretch; gap: 8px; margin: 14px 0 0; }
+  .pa-controls button { justify-content: center; min-height: 48px; }
+  .pa-next { flex: 1; }
+
+  .pa-section .pa-map.phone text { font-size: 11.6px; }
+  .pa-section .pa-map.phone .pa-strong { font-size: 12.4px; }
+  .pa-section .pa-map.phone .pa-soft { font-size: 10.8px; }
+  .pa-section .pa-map.phone .pa-code { font-size: 11px; }
+  .pa-section .pa-map.phone .pa-initial { font-size: 10px; }
+  .pa-section .pa-map.phone .pa-app-title { font-size: 13px; }
+  .pa-section .pa-map.phone .pa-trail { font-size: 10.6px; }
+  .pa-section .pa-map.phone .pa-cursor text { font-size: 10px; }
+  .pa-section .pa-map.phone .pa-saved text { font-size: 9.8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa-section * { transition: none !important; animation: none !important; }
+  .pa-pause { display: none !important; }
+}

@@ -1,0 +1,59 @@
+.parcheh-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(16px, 2vw, 28px);
+  width: min(1100px, 88vw);
+  margin: clamp(36px, 6vw, 72px) 0 0 50%;
+  transform: translateX(-50%);
+  scroll-margin-top: 12vh;
+}
+
+.parcheh-features button {
+  display: block;
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f5e3c8;
+}
+
+.parcheh-features video {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+}
+
+.parcheh-features button svg {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 50%;
+  color: white;
+  background: #262523bd;
+}
+
+@media (hover: hover) {
+  .parcheh-features button:not(:hover, :focus-visible) .feature-pause { opacity: 0; }
+}
+
+.parcheh-features h2 {
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  margin: 16px 0 6px;
+}
+
+.parcheh-features p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #504438;
+}
+
+@media (max-width: 860px) {
+  .parcheh-features {
+    grid-template-columns: 1fr;
+    width: min(100%, 420px);
+  }
+}

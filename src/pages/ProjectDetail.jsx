@@ -3,10 +3,12 @@ import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { createNewspaperPage } from '../components/desk/dotMatrix'
 import { findSideProject } from '../constants/siteContent'
+import ElvisRecord from '../components/desk/ElvisRecord'
 import ArticleMedia from '../components/editorial/ArticleMedia'
 import HipsArticle from './HipsArticle'
+import ParchehArchitecture from './ParchehArchitecture'
+import ParchehFeatures from './ParchehFeatures'
 import '../components/desk/SideProjectsSection.css'
-import ElvisRecord from '../components/desk/ElvisRecord'
 import './ProjectDetail.css'
 
 function BroadsheetSlot({ pageIndex, className = '' }) {
@@ -352,6 +354,13 @@ export default function ProjectDetail() {
           {project.evidenceParagraphs?.map((text) => (
             <p key={text} className="pd-paragraph">{renderInlineFormatting(text)}</p>
           ))}
+
+          {project.theme === 'parcheh' && (
+            <>
+              <ParchehFeatures />
+              <ParchehArchitecture />
+            </>
+          )}
 
           {project.links && project.links.length > 0 && (
             <div className="pd-closing-links" aria-label="Project links">

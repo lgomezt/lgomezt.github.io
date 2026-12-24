@@ -215,6 +215,18 @@
   font-size: clamp(62px, 8vw, 125px);
 }
 
+.project-detail[data-project='parcheh'] .pd-hero-note {
+  color: inherit;
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-style: italic;
+  margin-top: 0.55em;
+}
+
+.project-detail[data-project='parcheh'] .pd-demo .pd-inline-caption {
+  max-width: 100%;
+  text-wrap: pretty;
+}
+
 /* ==========================================================================
    Complete Scroll-First Editorial Essay Body
    ========================================================================== */
@@ -290,6 +302,11 @@
 
 .pd-paragraph:last-child {
   margin-bottom: 0;
+}
+
+.project-detail[data-project='parcheh'] .pd-article > .pd-paragraph {
+  margin-inline: auto;
+  text-wrap: pretty;
 }
 
 .pd-inline-link {
@@ -601,6 +618,22 @@
   .project-detail[data-project='parcheh'] .pd-copy {
     width: 100%;
     margin: 0;
+  }
+
+  .project-detail[data-project='parcheh'] .pd-copy,
+  .project-detail[data-project='parcheh'] .pd-title,
+  .project-detail[data-project='parcheh'] .pd-demo .pd-inline-caption {
+    text-align: center;
+  }
+
+  .project-detail[data-project='parcheh'] .pd-description,
+  .project-detail[data-project='parcheh'] .pd-hero-note,
+  .project-detail[data-project='parcheh'] .pd-demo .pd-inline-caption {
+    margin-inline: auto;
+  }
+
+  .project-detail[data-project='parcheh'] .pd-links {
+    justify-content: center;
   }
 }
 
