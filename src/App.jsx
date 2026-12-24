@@ -8,12 +8,17 @@ import About from './pages/AboutJourney'
 import Research from './pages/Research'
 import ResearchPaper from './pages/ResearchPaper'
 import ProjectDetail from './pages/ProjectDetail'
+import { findPage } from './constants/pages'
 import './App.css'
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
   const action = useNavigationType()
   const previous = useRef(null)
+
+  useLayoutEffect(() => {
+    document.title = (findPage(pathname) ?? findPage('/')).title
+  }, [pathname])
 
   useLayoutEffect(() => {
     const from = previous.current
