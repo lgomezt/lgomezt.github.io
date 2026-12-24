@@ -6,6 +6,7 @@ import { findSideProject } from '../constants/siteContent'
 import ArticleMedia from '../components/editorial/ArticleMedia'
 import HipsArticle from './HipsArticle'
 import '../components/desk/SideProjectsSection.css'
+import ElvisRecord from '../components/desk/ElvisRecord'
 import './ProjectDetail.css'
 
 function BroadsheetSlot({ pageIndex, className = '' }) {
@@ -239,14 +240,7 @@ export default function ProjectDetail() {
         {/* Project-specific hero media */}
         {project.theme === 'hips' && (
           <figure className="pd-media pd-media--hips" aria-hidden="true">
-            <div className="pd-disc-wrap">
-              <img
-                src="/desk/overhead/vinyl-dreamer-clean.webp"
-                alt=""
-                className="pd-disc"
-                draggable={false}
-              />
-            </div>
+            <ElvisRecord playing />
           </figure>
         )}
 

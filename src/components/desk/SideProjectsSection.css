@@ -87,52 +87,37 @@
 }
 
 /* ==========================================================================
-   1. V1 · Hips Don't Lie (DREAMER picture disc)
+   1. Hips Don't Lie (Elvis dancing on the record)
    ========================================================================== */
 .sp-record {
-  width: 34%;
-  left: 5%;
-  top: 4%;
-  --sp-angle: -8deg;
+  width: 32%;
+  left: 6%;
+  top: 9%;
+  --sp-angle: -4deg;
   border-radius: 50%;
 }
 
-/* Stationary shadow stays on the non-spinning wrapper */
-.sp-record-shadow {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: drop-shadow(1px 2px 1px #361c0f52) drop-shadow(5px 10px 8px #42200840);
-  transition: filter 180ms ease, transform 180ms ease;
+.sp-record-art {
+  transition: transform 180ms ease;
 }
 
-.sp-prop--dragging .sp-record-shadow {
-  filter: drop-shadow(3px 6px 4px #361c0f44) drop-shadow(10px 20px 18px #42200846);
+.sp-prop--dragging .sp-record-art {
+  --er-record-shadow: drop-shadow(3px 6px 4px #361c0f44) drop-shadow(10px 20px 18px #42200846);
   transform: scale(1.028);
 }
 
-.sp-wax {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  transform-origin: 50% 50%;
-  animation: spVinylSpin 10s linear infinite paused;
-  pointer-events: none;
+/* his raised arm reaches past the record, and people will point at it */
+.sp-record-arm {
+  position: absolute;
+  left: 24%;
+  top: -17%;
+  width: 17%;
+  height: 26%;
 }
 
-[data-art-ready] .sp-wax {
-  background: center / contain no-repeat url('/desk/overhead/vinyl-dreamer-clean.webp');
-}
-
-.sp-record:is(:hover, :focus-visible, .sp-prop--active) .sp-wax {
-  animation-play-state: running;
-}
-
-@keyframes spVinylSpin {
-  to {
-    transform: rotate(360deg);
-  }
+/* and his shoes reach a little below it */
+.sp-record .sp-prop-label {
+  margin-top: 26px;
 }
 
 /* ==========================================================================
@@ -677,9 +662,6 @@
 
 /* Accessibility: Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .sp-wax {
-    animation: none !important;
-  }
   .sp-matrix .sp-news,
   .sp-piece,
   .sp-cursor,

@@ -116,31 +116,14 @@
 }
 
 .pd-media--hips {
-  width: min(68vw, 118svh);
-  left: 52%;
+  width: min(43vw, 74svh);
+  left: 55.5%;
+  --er-elvis: 1.02;
+  --er-turn: 24s;
+  --er-record-shadow: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.58));
+  --er-elvis-shadow: drop-shadow(2px 3px 1px rgba(0, 0, 0, 0.5)) drop-shadow(10px 16px 12px rgba(0, 0, 0, 0.4));
   top: 50%;
   transform: translateY(-50%);
-}
-
-.pd-disc-wrap {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.58));
-}
-
-.pd-disc {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  animation: pdSpin 38s linear infinite;
-}
-
-@keyframes pdSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* ==========================================================================
@@ -646,10 +629,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pd-disc {
-    animation: none;
-  }
-
   .pd-media {
     translate: none;
   }

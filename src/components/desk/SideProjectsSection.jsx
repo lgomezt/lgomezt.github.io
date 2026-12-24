@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import ElvisRecord from './ElvisRecord'
 import { isPageSwipe } from './touchIntent'
 import {
   createDotMatrix,
@@ -63,6 +64,7 @@ export default function SideProjectsSection({
   const [zOrders, setZOrders] = useState({ hips: 2, times: 3, parcheh: 4 })
   const [draggingId, setDraggingId] = useState(null)
   const [touchActiveId, setTouchActiveId] = useState(null)
+  const [recordPlaying, setRecordPlaying] = useState(false)
 
   const offsetsRef = useRef(offsets)
   offsetsRef.current = offsets
@@ -160,7 +162,12 @@ export default function SideProjectsSection({
     if (!el) return
 
     // For circular vinyl record, let transparent outer corners pass through cleanly!
-    if (id === 'hips' && !isInsideCircleHit(el, e.clientX, e.clientY)) {
+    // Elvis's raised arm reaches past the edge and has its own grab area.
+    if (
+      id === 'hips' &&
+      !e.target.closest('.sp-record-arm') &&
+      !isInsideCircleHit(el, e.clientX, e.clientY)
+    ) {
       return
     }
 
@@ -317,7 +324,7 @@ export default function SideProjectsSection({
         data-art-ready={nearDesk ? '' : undefined}
         onFocusCapture={() => setNearDesk(true)}
       >
-        {/* 1. V1 · Hips Don't Lie — DREAMER Picture Disc */}
+        {/* 1. Hips Don't Lie — Elvis dancing on the record */}
         <Link
           ref={(el) => {
             propRefs.current.hips = el
@@ -338,10 +345,19 @@ export default function SideProjectsSection({
           onPointerUp={endDrag('hips')}
           onPointerCancel={endDrag('hips')}
           onClick={handleClick('hips')}
+          onPointerEnter={(e) => {
+            if (e.pointerType !== 'touch') setRecordPlaying(true)
+          }}
+          onPointerLeave={() => setRecordPlaying(false)}
+          onFocus={(e) => {
+            if (e.currentTarget.matches(':focus-visible')) setRecordPlaying(true)
+          }}
+          onBlur={() => setRecordPlaying(false)}
         >
-          <div className="sp-record-shadow">
-            <div className="sp-wax" role="img" aria-label="DREAMER picture disc" />
+          <div className="sp-record-art" aria-hidden="true">
+            <ElvisRecord playing={recordPlaying || touchActiveId === 'hips'} ready={nearDesk} />
           </div>
+          <span className="sp-record-arm" aria-hidden="true" />
           <span className="sp-prop-label">{PROJECT_DESTINATIONS.hips.label}</span>
         </Link>
 

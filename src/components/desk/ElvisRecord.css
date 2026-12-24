@@ -1,0 +1,88 @@
+/* Hips Don't Lie: a paper cut-out of Elvis on a spinning record.
+   --er-elvis is his height compared with the record. */
+.er {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.er-record {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  filter: var(--er-record-shadow, drop-shadow(1px 2px 1px #361c0f52) drop-shadow(5px 10px 8px #42200840));
+}
+
+.er-wax {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  animation: erSpin var(--er-turn, 10s) linear infinite paused;
+}
+
+.er--playing .er-wax {
+  animation-play-state: running;
+}
+
+@keyframes erSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.er-shine {
+  position: absolute;
+  inset: 0.6%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 18deg,
+    #fff0 0 5%, #ffffff80 12%, #fff0 20% 52%, #ffffff5c 61%, #fff0 70%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* his hips sit on the middle of the record */
+.er-elvis {
+  --h: calc(var(--er-elvis, 1.2) * 100%);
+  position: absolute;
+  height: var(--h);
+  aspect-ratio: 853 / 1500;
+  top: calc(50% - 0.56 * var(--h));
+  left: 50%;
+  transform: translateX(-44%);
+  filter: var(--er-elvis-shadow, drop-shadow(1px 2px 1px #2a130780) drop-shadow(6px 10px 6px #42200859));
+}
+
+.er-elvis img,
+.er-elvis canvas {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.er-elvis img {
+  left: 0;
+  width: 100%;
+}
+
+.er-elvis canvas {
+  left: -10%;
+  width: 120%;
+  visibility: hidden;
+}
+
+.er-elvis .er-dancing {
+  visibility: visible;
+}
+
+.er-elvis .er-resting {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .er-wax {
+    animation: none;
+  }
+}
